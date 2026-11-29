@@ -1,15 +1,15 @@
 {
- "generated": "2026-11-28T20:00:01Z",
+ "generated": "2026-11-29T20:01:26Z",
  "source": "NOAA CPC Global Unified Gauge-Based Analysis of Daily Precipitation (0.5 deg)",
  "verifies": "storm-day occurrence only (rainfall). NOT severe intensity -- a gauge cannot distinguish MRGL from MDT.",
  "thresholds_mm": {
   "wet": 1.0,
   "convective": 10.0
  },
- "runs_scored": 113,
+ "runs_scored": 114,
  "run_span": [
   "2026-08-04",
-  "2026-11-25"
+  "2026-11-26"
  ],
  "dates_verified": [
   "2026-08-04",
@@ -125,240 +125,241 @@
   "2026-11-22",
   "2026-11-23",
   "2026-11-24",
-  "2026-11-25"
+  "2026-11-25",
+  "2026-11-26"
  ],
  "by_lead": [
   {
    "lead": 0,
+   "runs": 114,
+   "points": 134582,
+   "no_gauge": 8,
+   "wet": {
+    "hit": 11299,
+    "miss": 8349,
+    "fa": 12787,
+    "cn": 102139,
+    "pod": 0.575,
+    "far": 0.531,
+    "csi": 0.348,
+    "bias": 1.226
+   },
+   "conv": {
+    "hit": 2124,
+    "miss": 661,
+    "fa": 21962,
+    "cn": 109827,
+    "pod": 0.763,
+    "far": 0.912,
+    "csi": 0.086,
+    "bias": 8.648
+   },
+   "sev_fc": 8794,
+   "sev_obs_conv": 952,
+   "sev_conv_rate": 0.108
+  },
+  {
+   "lead": 1,
    "runs": 113,
    "points": 133240,
    "no_gauge": 8,
    "wet": {
-    "hit": 11168,
-    "miss": 8266,
-    "fa": 12427,
-    "cn": 101371,
-    "pod": 0.575,
-    "far": 0.527,
-    "csi": 0.351,
-    "bias": 1.214
+    "hit": 11293,
+    "miss": 8125,
+    "fa": 13790,
+    "cn": 100024,
+    "pod": 0.582,
+    "far": 0.55,
+    "csi": 0.34,
+    "bias": 1.292
    },
    "conv": {
-    "hit": 2117,
-    "miss": 654,
-    "fa": 21478,
-    "cn": 108983,
-    "pod": 0.764,
-    "far": 0.91,
-    "csi": 0.087,
-    "bias": 8.515
+    "hit": 2100,
+    "miss": 653,
+    "fa": 22983,
+    "cn": 107496,
+    "pod": 0.763,
+    "far": 0.916,
+    "csi": 0.082,
+    "bias": 9.111
    },
-   "sev_fc": 8564,
-   "sev_obs_conv": 952,
-   "sev_conv_rate": 0.111
+   "sev_fc": 9097,
+   "sev_obs_conv": 909,
+   "sev_conv_rate": 0.1
   },
   {
-   "lead": 1,
+   "lead": 2,
    "runs": 112,
    "points": 131898,
    "no_gauge": 8,
    "wet": {
-    "hit": 11151,
-    "miss": 8053,
-    "fa": 13411,
-    "cn": 99275,
-    "pod": 0.581,
-    "far": 0.546,
-    "csi": 0.342,
-    "bias": 1.279
+    "hit": 10704,
+    "miss": 8377,
+    "fa": 14300,
+    "cn": 98509,
+    "pod": 0.561,
+    "far": 0.572,
+    "csi": 0.321,
+    "bias": 1.31
    },
    "conv": {
-    "hit": 2092,
-    "miss": 647,
-    "fa": 22470,
-    "cn": 106681,
-    "pod": 0.764,
-    "far": 0.915,
-    "csi": 0.083,
-    "bias": 8.968
+    "hit": 2060,
+    "miss": 588,
+    "fa": 22944,
+    "cn": 106298,
+    "pod": 0.778,
+    "far": 0.918,
+    "csi": 0.08,
+    "bias": 9.443
    },
-   "sev_fc": 8845,
-   "sev_obs_conv": 908,
-   "sev_conv_rate": 0.103
+   "sev_fc": 9779,
+   "sev_obs_conv": 936,
+   "sev_conv_rate": 0.096
   },
   {
-   "lead": 2,
+   "lead": 3,
    "runs": 111,
    "points": 130556,
    "no_gauge": 8,
    "wet": {
-    "hit": 10570,
-    "miss": 8297,
-    "fa": 13883,
-    "cn": 97798,
-    "pod": 0.56,
-    "far": 0.568,
-    "csi": 0.323,
-    "bias": 1.296
-   },
-   "conv": {
-    "hit": 2049,
-    "miss": 585,
-    "fa": 22404,
-    "cn": 105510,
-    "pod": 0.778,
-    "far": 0.916,
-    "csi": 0.082,
-    "bias": 9.284
-   },
-   "sev_fc": 9484,
-   "sev_obs_conv": 931,
-   "sev_conv_rate": 0.098
-  },
-  {
-   "lead": 3,
-   "runs": 110,
-   "points": 129214,
-   "no_gauge": 8,
-   "wet": {
-    "hit": 10359,
-    "miss": 8366,
-    "fa": 14233,
-    "cn": 96248,
+    "hit": 10476,
+    "miss": 8463,
+    "fa": 14589,
+    "cn": 97020,
     "pod": 0.553,
-    "far": 0.579,
-    "csi": 0.314,
-    "bias": 1.313
+    "far": 0.582,
+    "csi": 0.312,
+    "bias": 1.323
    },
    "conv": {
-    "hit": 1941,
-    "miss": 677,
-    "fa": 22651,
-    "cn": 103937,
-    "pod": 0.741,
-    "far": 0.921,
-    "csi": 0.077,
-    "bias": 9.393
+    "hit": 1947,
+    "miss": 685,
+    "fa": 23118,
+    "cn": 104798,
+    "pod": 0.74,
+    "far": 0.922,
+    "csi": 0.076,
+    "bias": 9.523
    },
-   "sev_fc": 9237,
-   "sev_obs_conv": 945,
-   "sev_conv_rate": 0.102
+   "sev_fc": 9514,
+   "sev_obs_conv": 948,
+   "sev_conv_rate": 0.1
   },
   {
    "lead": 4,
+   "runs": 106,
+   "points": 128374,
+   "no_gauge": 0,
+   "wet": {
+    "hit": 9283,
+    "miss": 9369,
+    "fa": 13147,
+    "cn": 96575,
+    "pod": 0.498,
+    "far": 0.586,
+    "csi": 0.292,
+    "bias": 1.203
+   },
+   "conv": {
+    "hit": 1770,
+    "miss": 798,
+    "fa": 20660,
+    "cn": 105146,
+    "pod": 0.689,
+    "far": 0.921,
+    "csi": 0.076,
+    "bias": 8.734
+   },
+   "sev_fc": 8254,
+   "sev_obs_conv": 772,
+   "sev_conv_rate": 0.094
+  },
+  {
+   "lead": 5,
    "runs": 105,
    "points": 127032,
    "no_gauge": 0,
    "wet": {
-    "hit": 9198,
-    "miss": 9240,
-    "fa": 12810,
-    "cn": 95784,
-    "pod": 0.499,
-    "far": 0.582,
-    "csi": 0.294,
-    "bias": 1.194
+    "hit": 7772,
+    "miss": 10824,
+    "fa": 12135,
+    "cn": 96301,
+    "pod": 0.418,
+    "far": 0.61,
+    "csi": 0.253,
+    "bias": 1.07
    },
    "conv": {
-    "hit": 1765,
-    "miss": 789,
-    "fa": 20243,
-    "cn": 104235,
-    "pod": 0.691,
-    "far": 0.92,
-    "csi": 0.077,
-    "bias": 8.617
+    "hit": 1469,
+    "miss": 1064,
+    "fa": 18438,
+    "cn": 106061,
+    "pod": 0.58,
+    "far": 0.926,
+    "csi": 0.07,
+    "bias": 7.859
    },
-   "sev_fc": 8058,
-   "sev_obs_conv": 768,
-   "sev_conv_rate": 0.095
+   "sev_fc": 7703,
+   "sev_obs_conv": 573,
+   "sev_conv_rate": 0.074
   },
   {
-   "lead": 5,
+   "lead": 6,
    "runs": 104,
    "points": 125690,
    "no_gauge": 0,
    "wet": {
-    "hit": 7687,
-    "miss": 10695,
-    "fa": 11798,
-    "cn": 95510,
-    "pod": 0.418,
-    "far": 0.605,
-    "csi": 0.255,
-    "bias": 1.06
+    "hit": 6389,
+    "miss": 12276,
+    "fa": 10962,
+    "cn": 96063,
+    "pod": 0.342,
+    "far": 0.632,
+    "csi": 0.216,
+    "bias": 0.93
    },
    "conv": {
-    "hit": 1464,
-    "miss": 1055,
-    "fa": 18021,
-    "cn": 105150,
-    "pod": 0.581,
-    "far": 0.925,
-    "csi": 0.071,
-    "bias": 7.735
+    "hit": 1256,
+    "miss": 1311,
+    "fa": 16095,
+    "cn": 107028,
+    "pod": 0.489,
+    "far": 0.928,
+    "csi": 0.067,
+    "bias": 6.759
    },
-   "sev_fc": 7507,
-   "sev_obs_conv": 569,
-   "sev_conv_rate": 0.076
+   "sev_fc": 7304,
+   "sev_obs_conv": 511,
+   "sev_conv_rate": 0.07
   },
   {
-   "lead": 6,
+   "lead": 7,
    "runs": 103,
    "points": 124348,
    "no_gauge": 0,
    "wet": {
-    "hit": 6304,
-    "miss": 12147,
-    "fa": 10625,
-    "cn": 95272,
-    "pod": 0.342,
-    "far": 0.628,
-    "csi": 0.217,
-    "bias": 0.918
+    "hit": 6315,
+    "miss": 12330,
+    "fa": 11043,
+    "cn": 94660,
+    "pod": 0.339,
+    "far": 0.636,
+    "csi": 0.213,
+    "bias": 0.931
    },
    "conv": {
-    "hit": 1251,
-    "miss": 1302,
-    "fa": 15678,
-    "cn": 106117,
-    "pod": 0.49,
-    "far": 0.926,
-    "csi": 0.069,
-    "bias": 6.631
+    "hit": 1235,
+    "miss": 1364,
+    "fa": 16123,
+    "cn": 105626,
+    "pod": 0.475,
+    "far": 0.929,
+    "csi": 0.066,
+    "bias": 6.679
    },
-   "sev_fc": 7108,
-   "sev_obs_conv": 507,
-   "sev_conv_rate": 0.071
-  },
-  {
-   "lead": 7,
-   "runs": 102,
-   "points": 123006,
-   "no_gauge": 0,
-   "wet": {
-    "hit": 6231,
-    "miss": 12200,
-    "fa": 10698,
-    "cn": 93877,
-    "pod": 0.338,
-    "far": 0.632,
-    "csi": 0.214,
-    "bias": 0.919
-   },
-   "conv": {
-    "hit": 1230,
-    "miss": 1355,
-    "fa": 15699,
-    "cn": 104722,
-    "pod": 0.476,
-    "far": 0.927,
-    "csi": 0.067,
-    "bias": 6.549
-   },
-   "sev_fc": 7314,
-   "sev_obs_conv": 500,
-   "sev_conv_rate": 0.068
+   "sev_fc": 7541,
+   "sev_obs_conv": 504,
+   "sev_conv_rate": 0.067
   }
  ]
 }
