@@ -208,6 +208,13 @@ if (!is.null(HIST_DATE)){
   END_DATE   <- as.character(as.Date(START_DATE) + FDAYS - 1)
   cat(sprintf("HISTORICAL RECONSTRUCTION: Day 1 = %s, from the Open-Meteo historical-forecast archive\n", START_DATE))
 }
+# ---- self-hosted Open-Meteo (1 Dec 2026) ----
+# OM_HOST_OVERRIDE points a live run at our own copy of Open-Meteo on the pipeline server instead
+# of the paid customer endpoint, with that server's token in OPENMETEO_KEY (same &apikey= form).
+# Same code, same data: it serves the identical ECMWF IFS 0.25 run, synced from Open-Meteo's open
+# data. Unset (the default) = the paid endpoint exactly as before. Used by the outlook-shadow
+# workflow while the two run side by side; the URL comes from a repo variable, never this file.
+OM_OVERRIDE <- sub("/+$", "", Sys.getenv("OM_HOST_OVERRIDE", ""))
 # The key is only valid on the customer endpoint, and only for the live forecast API -- the keyed
 # historical host answers 403 -- so a historical reconstruction stays on the free archive host and
 # on the 16-level set it was built with.
@@ -216,6 +223,8 @@ if (!is.null(HIST_DATE)){
 # one line is what makes a multi-line conditional legal outside a function body.
 OM_HOST <- if (!is.null(HIST_DATE)) {
              "https://historical-forecast-api.open-meteo.com"
+           } else if (nzchar(OM_OVERRIDE)) {
+             OM_OVERRIDE
            } else if (nzchar(OM_KEY)) {
              "https://customer-api.open-meteo.com"
            } else {
@@ -224,7 +233,8 @@ OM_HOST <- if (!is.null(HIST_DATE)) {
 OM_AUTH <- if (nzchar(OM_KEY) && is.null(HIST_DATE)) paste0("&apikey=", OM_KEY) else ""
 if (!is.null(HIST_DATE) && !nzchar(MODEL)) LEVELS <- LEVELS_BASE
 cat(sprintf("Open-Meteo: %s, model %s, %d pressure levels, %d variables/request (~%.1f API calls per point)\n",
-            if (nzchar(OM_AUTH)) "keyed customer endpoint" else "free endpoint (no OPENMETEO_KEY set)",
+            if (nzchar(OM_OVERRIDE) && is.null(HIST_DATE)) "SELF-HOSTED copy (OM_HOST_OVERRIDE)"
+            else if (nzchar(OM_AUTH)) "keyed customer endpoint" else "free endpoint (no OPENMETEO_KEY set)",
             if (nzchar(MODEL)) MODEL else "best-match blend",
             length(LEVELS), length(LEVELS)*5 + length(SFC_VARS), max(1, (length(LEVELS)*5 + length(SFC_VARS))/10)))
 
@@ -1466,8 +1476,9 @@ cat(sprintf("Archived run for %s (%d dates kept, %d pruned)\n", START_DATE, leng
 #
 # Wrapped so it can never fail the build: verification is a diagnostic, and a bad day at NOAA's
 # OPeNDAP server must not cost us an outlook. Skipped on historical reconstructions, which would
-# otherwise re-score the whole archive against a date they have nothing to say about.
-if (is.null(HIST_DATE)) {
+# otherwise re-score the whole archive against a date they have nothing to say about, and on
+# shadow runs (OUTLOOK_SHADOW=1, the outlook-shadow workflow), which publish nothing.
+if (is.null(HIST_DATE) && !identical(Sys.getenv("OUTLOOK_SHADOW"), "1")) {
   vres <- tryCatch(system2("python3", c("pipeline/verify.py"), stdout=TRUE, stderr=TRUE),
                    error=function(e) paste("verification could not start:", conditionMessage(e)))
   cat(paste(vres, collapse="\n"), "\n")

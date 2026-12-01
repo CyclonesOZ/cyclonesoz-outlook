@@ -54,18 +54,33 @@ def rolling_sum(values, window_days=3):
     return out
 
 
-def fetch_daily(points, key=""):
+# Cloudflare, in front of our self-hosted Open-Meteo, refuses Python's default "Python-urllib"
+# client signature (error 1010), so every request names itself.
+USER_AGENT = "cyclonesoz-outlook (+https://github.com/CyclonesOZ/cyclonesoz-outlook)"
+
+
+def om_base(key="", host=None):
+    """Open-Meteo base URL: `host` if given, else OM_HOST_OVERRIDE (our self-hosted copy, 1 Dec
+    2026; its token goes in `key`), else the paid customer endpoint with a key or the free one."""
+    host = host or os.environ.get("OM_HOST_OVERRIDE", "")
+    if host:
+        return host.rstrip("/") if "://" in host else "https://" + host.rstrip("/")
+    return "https://customer-api.open-meteo.com" if key else "https://api.open-meteo.com"
+
+
+def fetch_daily(points, key="", host=None):
     """{point_key: {date: (tmax, tmin, snow_cm, gust_kmh)}} from the Open-Meteo forecast, in local dates."""
-    host = "customer-api.open-meteo.com" if key else "api.open-meteo.com"
+    base = om_base(key, host)
     res = {}
     for i in range(0, len(points), BATCH):
         b = points[i:i + BATCH]
-        url = ("https://%s/v1/forecast?latitude=%s&longitude=%s&daily=temperature_2m_max,"
+        url = ("%s/v1/forecast?latitude=%s&longitude=%s&daily=temperature_2m_max,"
                "temperature_2m_min,snowfall_sum,wind_gusts_10m_max&forecast_days=8&timezone=auto"
-               % (host, ",".join(str(p["lat"]) for p in b), ",".join(str(p["lon"]) for p in b)))
+               % (base, ",".join(str(p["lat"]) for p in b), ",".join(str(p["lon"]) for p in b)))
         if key:
             url += "&apikey=" + key
-        with urllib.request.urlopen(url, timeout=120) as r:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=120) as r:
             d = json.loads(r.read())
         for p, x in zip(b, d if isinstance(d, list) else [d]):
             dd = x["daily"]

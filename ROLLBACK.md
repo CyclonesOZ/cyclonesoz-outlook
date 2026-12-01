@@ -343,3 +343,28 @@ carry-forward ever fails, the run publishes the raw outlook instead and says so 
 to the raw model: set `MANUAL_OUTLOOK <- FALSE` (the next run publishes raw), or to restore the raw
 run immediately copy `docs/archive/raw/outlook.json` to `docs/outlook.json` and
 `docs/archive/raw/frames/*` to `docs/archive/frames/`.
+
+## 13. Self-hosted Open-Meteo, side-by-side stage, 1 Dec 2026
+
+**Why.** The paid Open-Meteo plan (API Standard, renews 14 Sep 2027) exists only to give this
+pipeline commercial access. Open-Meteo's code is open source and its model data is open (CC BY
+4.0), so the same API now runs on the pipeline server, fed from Open-Meteo's open-data bucket,
+behind a Cloudflare Tunnel with its own token. Checked before this stage: the outlook's full
+sounding request and the GFS rain request return byte-identical numbers to the paid endpoint, and
+so do the alert scan's daily heat/snow/gust values (Open-Meteo's best match in Australia is ECMWF
+IFS 9 km, which the server now also syncs).
+
+**What changed.** Nothing in the live outlook or alert scan. `build_outlook.R` and
+`extra_hazards.py` gained an `OM_HOST_OVERRIDE` setting (unset = the paid endpoint exactly as
+before), and `extra_hazards.py` now sends a User-Agent, because Cloudflare refuses Python's default
+one (error 1010). `.github/workflows/outlook-shadow.yml` runs after each nightly outlook build,
+rebuilds it from the self-hosted copy and compares (`pipeline/shadow_compare.py`). It publishes
+nothing; a red run means the two differed. Needs the `OM_SELF_KEY` secret and the `OM_SELF_HOST`
+repo variable.
+
+**Next.** After about two weeks of identical results, point the live workflows at the self-hosted
+copy: set `OM_HOST_OVERRIDE: ${{ vars.OM_SELF_HOST }}` and `OPENMETEO_KEY: ${{ secrets.OM_SELF_KEY }}`
+in `daily-outlook.yml` and `alert-scan.yml`, then delete the shadow workflow. **To go back** at any
+point: remove those two lines (or the `OM_HOST_OVERRIDE` line alone, with `OPENMETEO_KEY` back on
+the paid secret), and the next run uses the paid endpoint again. Historical reconstructions always
+use Open-Meteo's own historical-forecast host; the self-hosted copy keeps only the last 3 days.
