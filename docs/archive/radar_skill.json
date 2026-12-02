@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T20:00:12Z",
+ "generated": "2026-12-02T16:04:36Z",
  "verifies": "HEAVY-RAIN occurrence under each forecast category, from the radar 24 h total. NOT hail, wind or tornado, and it cannot separate frontal from convective rain.",
  "definitions": {
   "wet": "share of the cell over 1 mm >= 0.1",
@@ -300,99 +300,99 @@
      "lead": 6,
      "cat": 0,
      "label": "none",
-     "n": 4747,
-     "wet": 1065,
-     "wet_rate": 0.224,
-     "heavy": 598,
+     "n": 4125,
+     "wet": 946,
+     "wet_rate": 0.229,
+     "heavy": 521,
      "heavy_rate": 0.126,
-     "intense": 483,
-     "intense_rate": 0.102
+     "intense": 414,
+     "intense_rate": 0.1
     },
     {
      "lead": 6,
      "cat": 1,
      "label": "TSTM",
-     "n": 711,
-     "wet": 462,
-     "wet_rate": 0.65,
-     "heavy": 284,
-     "heavy_rate": 0.399,
-     "intense": 234,
-     "intense_rate": 0.329
+     "n": 683,
+     "wet": 450,
+     "wet_rate": 0.659,
+     "heavy": 276,
+     "heavy_rate": 0.404,
+     "intense": 227,
+     "intense_rate": 0.332
     },
     {
      "lead": 6,
      "cat": 2,
      "label": "MRGL",
-     "n": 958,
-     "wet": 629,
-     "wet_rate": 0.657,
-     "heavy": 421,
-     "heavy_rate": 0.439,
-     "intense": 340,
-     "intense_rate": 0.355
+     "n": 806,
+     "wet": 547,
+     "wet_rate": 0.679,
+     "heavy": 379,
+     "heavy_rate": 0.47,
+     "intense": 305,
+     "intense_rate": 0.378
     },
     {
      "lead": 7,
      "cat": 0,
      "label": "none",
-     "n": 3960,
-     "wet": 949,
-     "wet_rate": 0.24,
-     "heavy": 523,
-     "heavy_rate": 0.132,
-     "intense": 444,
-     "intense_rate": 0.112
+     "n": 3305,
+     "wet": 738,
+     "wet_rate": 0.223,
+     "heavy": 419,
+     "heavy_rate": 0.127,
+     "intense": 355,
+     "intense_rate": 0.107
     },
     {
      "lead": 7,
      "cat": 1,
      "label": "TSTM",
-     "n": 767,
-     "wet": 522,
-     "wet_rate": 0.681,
-     "heavy": 357,
-     "heavy_rate": 0.465,
-     "intense": 288,
-     "intense_rate": 0.375
+     "n": 716,
+     "wet": 497,
+     "wet_rate": 0.694,
+     "heavy": 343,
+     "heavy_rate": 0.479,
+     "intense": 276,
+     "intense_rate": 0.385
     },
     {
      "lead": 7,
      "cat": 2,
      "label": "MRGL",
-     "n": 887,
-     "wet": 472,
-     "wet_rate": 0.532,
-     "heavy": 296,
-     "heavy_rate": 0.334,
-     "intense": 214,
-     "intense_rate": 0.241
+     "n": 791,
+     "wet": 442,
+     "wet_rate": 0.559,
+     "heavy": 277,
+     "heavy_rate": 0.35,
+     "intense": 198,
+     "intense_rate": 0.25
     }
    ],
    "by_cat": [
     {
      "cat": 0,
      "label": "none",
-     "n": 36313,
-     "wet_rate": 0.176,
-     "heavy_rate": 0.086,
-     "intense_rate": 0.073
+     "n": 35036,
+     "wet_rate": 0.173,
+     "heavy_rate": 0.084,
+     "intense_rate": 0.071
     },
     {
      "cat": 1,
      "label": "TSTM",
-     "n": 6701,
-     "wet_rate": 0.75,
-     "heavy_rate": 0.482,
-     "intense_rate": 0.382
+     "n": 6622,
+     "wet_rate": 0.753,
+     "heavy_rate": 0.484,
+     "intense_rate": 0.384
     },
     {
      "cat": 2,
      "label": "MRGL",
-     "n": 7004,
-     "wet_rate": 0.744,
-     "heavy_rate": 0.522,
-     "intense_rate": 0.418
+     "n": 6756,
+     "wet_rate": 0.755,
+     "heavy_rate": 0.533,
+     "intense_rate": 0.426
     },
     {
      "cat": 3,
@@ -686,99 +686,99 @@
      "lead": 6,
      "cat": 0,
      "label": "none",
-     "n": 4698,
-     "wet": 1036,
-     "wet_rate": 0.221,
-     "heavy": 572,
-     "heavy_rate": 0.122,
-     "intense": 470,
-     "intense_rate": 0.1
+     "n": 4085,
+     "wet": 927,
+     "wet_rate": 0.227,
+     "heavy": 501,
+     "heavy_rate": 0.123,
+     "intense": 406,
+     "intense_rate": 0.099
     },
     {
      "lead": 6,
      "cat": 1,
      "label": "TSTM",
-     "n": 758,
-     "wet": 514,
-     "wet_rate": 0.678,
-     "heavy": 313,
-     "heavy_rate": 0.413,
-     "intense": 258,
-     "intense_rate": 0.34
+     "n": 697,
+     "wet": 475,
+     "wet_rate": 0.681,
+     "heavy": 295,
+     "heavy_rate": 0.423,
+     "intense": 241,
+     "intense_rate": 0.346
     },
     {
      "lead": 6,
      "cat": 2,
      "label": "MRGL",
-     "n": 960,
-     "wet": 606,
-     "wet_rate": 0.631,
-     "heavy": 418,
-     "heavy_rate": 0.435,
-     "intense": 329,
-     "intense_rate": 0.343
+     "n": 832,
+     "wet": 541,
+     "wet_rate": 0.65,
+     "heavy": 380,
+     "heavy_rate": 0.457,
+     "intense": 299,
+     "intense_rate": 0.359
     },
     {
      "lead": 7,
      "cat": 0,
      "label": "none",
-     "n": 3960,
-     "wet": 949,
-     "wet_rate": 0.24,
-     "heavy": 523,
-     "heavy_rate": 0.132,
-     "intense": 444,
-     "intense_rate": 0.112
+     "n": 3305,
+     "wet": 738,
+     "wet_rate": 0.223,
+     "heavy": 419,
+     "heavy_rate": 0.127,
+     "intense": 355,
+     "intense_rate": 0.107
     },
     {
      "lead": 7,
      "cat": 1,
      "label": "TSTM",
-     "n": 767,
-     "wet": 522,
-     "wet_rate": 0.681,
-     "heavy": 357,
-     "heavy_rate": 0.465,
-     "intense": 288,
-     "intense_rate": 0.375
+     "n": 716,
+     "wet": 497,
+     "wet_rate": 0.694,
+     "heavy": 343,
+     "heavy_rate": 0.479,
+     "intense": 276,
+     "intense_rate": 0.385
     },
     {
      "lead": 7,
      "cat": 2,
      "label": "MRGL",
-     "n": 887,
-     "wet": 472,
-     "wet_rate": 0.532,
-     "heavy": 296,
-     "heavy_rate": 0.334,
-     "intense": 214,
-     "intense_rate": 0.241
+     "n": 791,
+     "wet": 442,
+     "wet_rate": 0.559,
+     "heavy": 277,
+     "heavy_rate": 0.35,
+     "intense": 198,
+     "intense_rate": 0.25
     }
    ],
    "by_cat": [
     {
      "cat": 0,
      "label": "none",
-     "n": 35878,
-     "wet_rate": 0.175,
-     "heavy_rate": 0.086,
-     "intense_rate": 0.072
+     "n": 34610,
+     "wet_rate": 0.172,
+     "heavy_rate": 0.084,
+     "intense_rate": 0.071
     },
     {
      "cat": 1,
      "label": "TSTM",
-     "n": 7668,
-     "wet_rate": 0.737,
-     "heavy_rate": 0.474,
-     "intense_rate": 0.377
+     "n": 7556,
+     "wet_rate": 0.74,
+     "heavy_rate": 0.477,
+     "intense_rate": 0.379
     },
     {
      "cat": 2,
      "label": "MRGL",
-     "n": 6623,
-     "wet_rate": 0.729,
-     "heavy_rate": 0.512,
-     "intense_rate": 0.409
+     "n": 6399,
+     "wet_rate": 0.739,
+     "heavy_rate": 0.521,
+     "intense_rate": 0.416
     },
     {
      "cat": 3,
