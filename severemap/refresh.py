@@ -12,9 +12,18 @@ of what it prints, and keeps it under ~/.cyclonesoz/severe-map/data, which only 
     python3 severemap/refresh.py            run once (the launch agent runs it at 4:25, 5:15
                                             and 6:45 am, and at login)
 
-It works in its own clone of this repo (~/.cyclonesoz/severe-map/repo), reset to origin/main
-before each run, and its own Python (~/.cyclonesoz/severe-map/venv). The model viewer's gate key
-comes from ~/.cyclonesoz/models.env and is only passed to the scan's environment.
+It keeps its own clone of this repo (~/.cyclonesoz/severe-map/repo), reset to origin/main before
+each run, and its own Python (~/.cyclonesoz/severe-map/venv). The model viewer's gate key comes from
+~/.cyclonesoz/models.env and is only passed to the scan's environment.
+
+THE SCAN'S CODE IS NOT TAKEN FROM THAT CLONE (4 Dec 2026, launch security audit, the same fix as the
+edit room). Main takes commits from GitHub jobs that hold a write token, so running pipeline/ code
+straight from the clone would let anything that gets into those jobs run on this Mac as Josh. The
+scan runs from a fixed copy, ~/.cyclonesoz/severe-map/scan/pipeline, which changes only when someone
+runs severemap/install.sh by hand after it shows what changed. scan/docs, scan/alerts and scan/data
+are links into the clone, so the scan still reads the fresh outlook and settings (data only: JSON
+and numpy files, never code). When GitHub has newer pipeline code, the log says so and the scan
+keeps running the installed copy. It never falls back to the clone's code.
 """
 import datetime as dt
 import json
@@ -28,7 +37,8 @@ import urllib.request
 
 HOME = os.path.expanduser("~")
 BASE = os.path.join(HOME, ".cyclonesoz", "severe-map")
-REPO = os.path.join(BASE, "repo")
+REPO = os.path.join(BASE, "repo")                 # data: synced from GitHub before each run
+SCAN = os.path.join(BASE, "scan")                 # code: installed by hand (severemap/install.sh)
 PY = os.path.join(BASE, "venv", "bin", "python")
 DATA = os.path.join(BASE, "data")
 LOG = os.path.join(BASE, "refresh.log")
@@ -95,20 +105,48 @@ def upload(rec):
         return "upload failed: %s" % e
 
 
+def scan_code_behind():
+    """pipeline/ files that differ between the clone (GitHub) and the installed scan copy."""
+    out = []
+    for d in (os.path.join(REPO, "pipeline"), os.path.join(SCAN, "pipeline")):
+        if not os.path.isdir(d):
+            return ["pipeline/"]
+    names = set(os.listdir(os.path.join(REPO, "pipeline"))) | set(os.listdir(os.path.join(SCAN, "pipeline")))
+    for name in sorted(names):
+        a, b = os.path.join(REPO, "pipeline", name), os.path.join(SCAN, "pipeline", name)
+        if os.path.isdir(a) or os.path.isdir(b):
+            continue
+        try:
+            with open(a, "rb") as fa, open(b, "rb") as fb:
+                if fa.read() != fb.read():
+                    out.append(name)
+        except OSError:
+            out.append(name)
+    return out
+
+
 def main():
     os.makedirs(DATA, exist_ok=True)
+    script = os.path.join(SCAN, "pipeline", "alert_scan.py")
+    if not os.path.isfile(script):
+        log("scan code not installed (%s missing): run severemap/install.sh; keeping the last map" % script)
+        return 1
     try:
         subprocess.run(["git", "-C", REPO, "fetch", "-q", "--depth=1", "origin", "main"], check=True, timeout=120)
         subprocess.run(["git", "-C", REPO, "reset", "-q", "--hard", "FETCH_HEAD"], check=True, timeout=60)
     except Exception as e:  # keep going on the copy we have; the scan reads the live model data anyway
         log("git update failed (%s); using the copy on disk" % e)
     head = subprocess.run(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    behind = scan_code_behind()
+    if behind:
+        log("GitHub has newer scan code (%s); still running the installed copy until it's installed by "
+            "hand: ~/.cyclonesoz/severe-map/install.sh scan" % ", ".join(behind[:8] + (["..."] if len(behind) > 8 else [])))
 
     env = gate_env()
     if "MODEL_GATE_KEY" not in env:
         log("no MODEL_GATE_KEY in %s: outlines fall back to rings" % ENV_FILE)
     try:
-        r = subprocess.run([PY, "-I", "pipeline/alert_scan.py", "--morning-only"], cwd=REPO, env=env,
+        r = subprocess.run([PY, "-I", script, "--morning-only"], cwd=SCAN, env=env,
                            capture_output=True, text=True, timeout=40 * 60)
     except subprocess.TimeoutExpired:
         log("scan timed out after 40 min; keeping the last map")

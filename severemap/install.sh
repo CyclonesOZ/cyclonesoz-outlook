@@ -7,8 +7,14 @@
 # mode and keeps the newest areas for the map. For that it keeps its own Python
 # (~/.cyclonesoz/severe-map/venv) and its own clone of this repo (~/.cyclonesoz/severe-map/repo).
 #
-#   sh severemap/install.sh            install or update
-#   sh severemap/install.sh remove     stop both and remove the login items (the files stay)
+# The scan's CODE is a fixed copy, ~/.cyclonesoz/severe-map/scan/pipeline (4 Dec 2026, launch
+# security audit). The clone is data only: scan/docs, scan/alerts and scan/data link into it. The
+# copy changes only here, after this script shows every changed line and you type "yes". To take
+# newer scan code from GitHub main, run the INSTALLED copy of this script (one you already trust):
+#
+#   sh severemap/install.sh                      install or update from this checkout (map + scan code)
+#   sh ~/.cyclonesoz/severe-map/install.sh scan  update only the scan code, from GitHub main
+#   sh severemap/install.sh remove               stop both and remove the login items (the files stay)
 set -e
 SRC=$(cd "$(dirname "$0")" && pwd)
 DEST="$HOME/.cyclonesoz/severe-map"
@@ -17,16 +23,62 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 RLABEL=au.com.cyclonesoz.severe-map-refresh
 RPLIST="$HOME/Library/LaunchAgents/$RLABEL.plist"
 
-launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-launchctl bootout "gui/$(id -u)/$RLABEL" 2>/dev/null || true
+# install_scan CHECKOUT: copy CHECKOUT/pipeline to $DEST/scan/pipeline after showing the diff and a "yes"
+install_scan() {
+  from="$1/pipeline"
+  [ -f "$from/alert_scan.py" ] || { echo "No pipeline/alert_scan.py in $1"; exit 1; }
+  mkdir -p "$DEST/scan"
+  if [ -d "$DEST/scan/pipeline" ] && diff -rq -x __pycache__ "$DEST/scan/pipeline" "$from" >/dev/null 2>&1; then
+    echo "Scan code already matches $1."
+  else
+    echo "Scan code from $1"
+    git -C "$1" log -1 --format='  commit %H%n  %an <%ae>, %ad%n  %s' 2>/dev/null || true
+    if [ -d "$DEST/scan/pipeline" ]; then
+      diff -ru -x __pycache__ "$DEST/scan/pipeline" "$from" || true
+    else
+      echo "new: $(ls "$from" | wc -l | tr -d ' ') files in pipeline/"
+    fi
+    printf 'Install this scan code into %s? Type yes: ' "$DEST/scan/pipeline"
+    read -r answer || answer=""
+    [ "$answer" = yes ] || { echo "Scan code not installed; nothing changed."; exit 1; }
+    new=$(mktemp -d "$DEST/scan/pipeline.new.XXXXXX")
+    cp -R "$from/." "$new/"
+    rm -rf "$new/__pycache__"
+    chmod 755 "$new"
+    note="Scan code installed."
+    if [ -d "$DEST/scan/pipeline" ]; then
+      rm -rf "$DEST/scan/pipeline.old"
+      mv "$DEST/scan/pipeline" "$DEST/scan/pipeline.old"
+      note="Scan code installed (the copy it replaced is in $DEST/scan/pipeline.old)."
+    fi
+    mv "$new" "$DEST/scan/pipeline"
+    { git -C "$1" rev-parse HEAD 2>/dev/null || echo "(not a git checkout)"; echo "from $1"; date; } > "$DEST/scan/INSTALLED"
+    echo "$note"
+  fi
+  for d in docs alerts data; do ln -sfn "../repo/$d" "$DEST/scan/$d"; done
+}
+
 if [ "$1" = remove ]; then
+  launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
+  launchctl bootout "gui/$(id -u)/$RLABEL" 2>/dev/null || true
   rm -f "$PLIST" "$RPLIST"
   echo "Severe map stopped; $DEST left in place."
   exit 0
 fi
 
+if [ "$1" = scan ]; then
+  [ -d "$DEST/repo/.git" ] || { echo "No clone at $DEST/repo: run the full install from a checkout first."; exit 1; }
+  echo "Refreshing $DEST/repo from GitHub main..."
+  git -C "$DEST/repo" fetch -q --depth=1 origin main
+  git -C "$DEST/repo" reset -q --hard FETCH_HEAD
+  install_scan "$DEST/repo"
+  exit 0
+fi
+
+[ "$SRC" != "$DEST" ] || { echo "Run the full install from a checkout (sh severemap/install.sh), or use: $0 scan"; exit 1; }
+CHECKOUT=$(cd "$SRC/.." && pwd)
 mkdir -p "$DEST/data"
-cp "$SRC/server.py" "$SRC/index.html" "$SRC/basemap-style.json" "$SRC/refresh.py" "$DEST/"
+cp "$SRC/server.py" "$SRC/index.html" "$SRC/basemap-style.json" "$SRC/refresh.py" "$SRC/install.sh" "$DEST/"
 
 # The scan's own Python. Same packages the alert-scan workflow pins, at the newest versions that
 # still run on macOS's Python 3.9.
@@ -36,6 +88,10 @@ if [ ! -x "$DEST/venv/bin/python" ]; then
 fi
 "$DEST/venv/bin/python" -m pip install --quiet "numpy==2.0.2" "scipy==1.13.1" "pillow==11.3.0" "contourpy==1.3.0"
 [ -d "$DEST/repo/.git" ] || git clone -q --depth=1 https://github.com/CyclonesOZ/cyclonesoz-outlook.git "$DEST/repo"
+install_scan "$CHECKOUT"
+
+launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
+launchctl bootout "gui/$(id -u)/$RLABEL" 2>/dev/null || true
 
 cat > "$PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
