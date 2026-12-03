@@ -25,6 +25,12 @@ concurrency:
 permissions:
   contents: write   # allow the job to commit the new outlook.json
 
+# PINNED, 3 Dec 2026 (launch security audit): this job holds a token that can write to main, so
+# nothing it runs may change under it. Actions are pinned to commit SHAs (a moved tag can't swap
+# the code), R to 4.6.2 and its packages to Posit's frozen 1 Dec 2026 snapshot (thunder 1.1.5,
+# jsonlite 2.0.0 and every dependency, exactly what the 1 Dec build installed), and pip to exact
+# versions. To move any of them up, change the pin here on purpose and watch the next run.
+
 jobs:
   gate:
     # A SCHEDULED run skips itself when an outlook under 8 hours old is already published: that
@@ -36,7 +42,7 @@ jobs:
     outputs:
       skip: ${{ steps.fresh.outputs.skip }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - id: fresh
         run: |
           git fetch -q --depth=1 origin main
@@ -61,13 +67,13 @@ jobs:
     timeout-minutes: 75
     steps:
       - name: Check out repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up R
         timeout-minutes: 10
-        uses: r-lib/actions/setup-r@v2
+        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
-          r-version: "release"
+          r-version: "4.6.2"
           use-public-rspm: true   # install precompiled Ubuntu binaries (fast, reliable)
 
       - name: Check pipeline parses
@@ -83,13 +89,13 @@ jobs:
 
       - name: Install R packages
         timeout-minutes: 15
-        run: Rscript -e 'install.packages(c("thunder","jsonlite")); if (!requireNamespace("thunder", quietly=TRUE)) stop("thunder failed to install")'
+        run: Rscript -e 'options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/2026-12-01")); install.packages(c("thunder","jsonlite")); if (!requireNamespace("thunder", quietly=TRUE)) stop("thunder failed to install"); v <- c(thunder = as.character(packageVersion("thunder")), jsonlite = as.character(packageVersion("jsonlite"))); print(v); if (!identical(unname(v), c("1.1.5", "2.0.0"))) stop("unexpected package versions")'
 
       - name: Python libraries for radar verification
         # pipeline/radar_obs.py decodes the app's radar PNG with numpy and Pillow. Optional: if
         # this fails the radar check logs and skips, and the outlook is built regardless.
         continue-on-error: true
-        run: python3 -m pip install --quiet --break-system-packages numpy pillow
+        run: python3 -m pip install --quiet --break-system-packages numpy==2.2.6 pillow==11.3.0
 
       - name: Build outlook
         env:

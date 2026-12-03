@@ -265,6 +265,7 @@
       var notes=[];
       if(S.st.dates[0]!==S.st.today) notes.push('The newest model run starts '+dayLabel(0)+', not today. The overnight run hasn\'t landed yet.');
       if(S.st.sync && S.st.sync.indexOf('could not')===0) notes.push('Couldn\'t reach GitHub, so this is the last copy downloaded ('+S.st.sync+').');
+      if(S.st.code_update && S.st.code_update.length) notes.push('GitHub has newer edit room code ('+S.st.code_update.join(', ')+'). This Mac keeps running the copy you installed until you install the new one by hand: editroom/install.sh.');
       banner(notes.join(' '), false);
       offerRestore();
     }).catch(function(e){ banner('Couldn\'t load the outlook: '+e.message+'. Is the edit room server running?', true); });

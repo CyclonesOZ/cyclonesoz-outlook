@@ -6,8 +6,16 @@ serves the editor (editor.html), hands it the fresh raw model run and the last p
 builds the draft preview and the published files with pipeline/manual_compose.py -- the same code
 the nightly pipeline uses, so what the editor previews is what gets published.
 
-It works from its own clone of the outlook repo (~/.cyclonesoz/edit-room/repo), refreshed from
+It works on its own clone of the outlook repo (~/.cyclonesoz/edit-room/repo), refreshed from
 GitHub whenever the editor loads, so it never touches a working copy anyone is editing.
+
+ITS CODE IS NOT TAKEN FROM THAT CLONE (3 Dec 2026, launch security audit). The clone follows main,
+and main takes commits from a GitHub job that holds a write token, so running code from it would let
+anything that gets into that job run on this Mac as Josh. This server, the editor page and
+pipeline/manual_compose.py run from a fixed copy in ~/.cyclonesoz/edit-room/code, which changes only
+when someone runs editroom/install.sh by hand, after it shows them what changed. The clone is data
+only: the outlook files it reads and the commits Publish pushes. When GitHub has newer edit room code
+the editor says so, and it keeps running the installed copy.
 
 LIVE (from 8 Oct 2026): "Publish" checks the outlook, commits it to main from the managed clone
 (docs/outlook.json, the frames, the edit itself in docs/archive/manual/edits.json and today's archive
@@ -40,9 +48,15 @@ HOME = os.path.expanduser("~")
 BASE = os.path.join(HOME, ".cyclonesoz", "edit-room")
 MANAGED_CLONE = os.path.join(BASE, "repo")
 SANDBOX = os.path.join(BASE, "sandbox")
+INSTALLED_CODE = os.path.join(BASE, "code")      # put there by hand with editroom/install.sh
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)                     # the repo this server file lives in
+CODE = os.path.dirname(HERE)                     # the copy this server's own code comes from
+# The data: the installed copy works on the managed clone (synced from GitHub); a development
+# checkout works on itself and never syncs.
+REPO = MANAGED_CLONE if os.path.realpath(CODE) == os.path.realpath(INSTALLED_CODE) else CODE
 DOCS = os.path.join(REPO, "docs")
+# the edit room's own code, compared with the clone's copy so the editor can say an update is waiting
+CODE_FILES = ("editroom/server.py", "editroom/editor.html", "editroom/install.sh", "pipeline/manual_compose.py")
 LOG = os.path.join(BASE, "server.log")
 SYNC_EVERY_S = 60
 LIVE_URL = "https://cyclonesoz.github.io/cyclonesoz-outlook/"
@@ -53,7 +67,6 @@ def mode():
     # a FILE named SANDBOX_MODE (macOS names ignore case, so it must not collide with sandbox/)
     return "sandbox" if os.path.isfile(os.path.join(BASE, "SANDBOX_MODE")) else "live"
 ALLOWED_HOSTS = {"localhost:%d" % PORT, "127.0.0.1:%d" % PORT}
-STARTED_MTIME = os.path.getmtime(os.path.abspath(__file__))
 
 _lock = threading.Lock()
 _last_sync = 0.0
@@ -69,8 +82,9 @@ def log(msg):
 
 
 def mc():
-    """pipeline/manual_compose.py from this repo, reloaded so a fresh pull is picked up."""
-    p = os.path.join(REPO, "pipeline")
+    """pipeline/manual_compose.py from the code copy this server runs from (never from the synced
+    clone, see the top of this file). Reloaded so a development checkout picks up an edit."""
+    p = os.path.join(CODE, "pipeline")
     if p not in sys.path:
         sys.path.insert(0, p)
     import manual_compose
@@ -82,6 +96,21 @@ def awst_today():
 
 
 # ---------------------------------------------------------------- repo ----------------------
+def code_behind():
+    """The edit room's own files that differ between the clone (GitHub) and the installed copy."""
+    if os.path.realpath(REPO) == os.path.realpath(CODE):
+        return []
+    out = []
+    for rel in CODE_FILES:
+        try:
+            with open(os.path.join(CODE, rel), "rb") as a, open(os.path.join(REPO, rel), "rb") as b:
+                if a.read() != b.read():
+                    out.append(rel)
+        except OSError:
+            out.append(rel)
+    return out
+
+
 def sync_repo(force=False):
     """Brings the managed clone up to date with GitHub. Never touches any other checkout."""
     global _last_sync
@@ -479,8 +508,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._send(200, dense_run()[2])
             if p in ("/data/coastline.geo.json", "/data/states.geo.json"):
                 return self._file(os.path.join(DOCS, p.split("/")[-1]))
-            if p == "/data/towns.json":                  # the website's town list (name, lat, lon, tier)
-                return self._file(os.path.join(HERE, "towns.json"))
+            if p == "/data/towns.json":                  # the website's town list (name, lat, lon, tier): data, from the clone
+                return self._file(os.path.join(REPO, "editroom", "towns.json"))
             if p.startswith("/models/"):
                 rel = p[len("/models/"):] + (("?" + url.query) if url.query else "")
                 if not MODEL_PATH.match(rel):
@@ -529,7 +558,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
         edits = current_edits()
         cats, raw_cats, info = m.edited_cats(raw, edits)
         review = review_flags(m, raw, edits, cats, raw_cats, info)
-        restart = os.path.getmtime(os.path.abspath(__file__)) != STARTED_MTIME
         self._send(200, {
             "mode": mode(),
             "live_url": LIVE_URL,
@@ -545,12 +573,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             "edits_base_run": (edits or {}).get("base_run"),
             "raw_source": raw_kind,
             "sync": sync_note,
+            "code_update": code_behind(),
             "preview_notes": _patch_notes,
         })
-        if restart:     # a pull brought a new server.py: restart into it once this reply is out
-            log("server.py changed on disk -- restarting")
-            threading.Thread(target=lambda: (time.sleep(0.5), os.execv(sys.executable, [sys.executable] + sys.argv)),
-                             daemon=True).start()
 
     def do_POST(self):
         if not self._host_ok() or self.headers.get("X-Edit-Room") != "1":
@@ -684,8 +709,13 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 
 def main():
+    if os.path.realpath(CODE) == os.path.realpath(MANAGED_CLONE):
+        msg = ("refusing to run from the synced clone %s: its code changes with every GitHub commit. "
+               "Install the fixed copy with editroom/install.sh (see editroom/README.md)." % MANAGED_CLONE)
+        log(msg)
+        sys.exit(msg)
     os.makedirs(SANDBOX, exist_ok=True)
-    log("edit room starting on 127.0.0.1:%d from %s" % (PORT, REPO))
+    log("edit room starting on 127.0.0.1:%d, code from %s, data from %s" % (PORT, CODE, REPO))
     Server(("127.0.0.1", PORT), Handler).serve_forever()
 
 

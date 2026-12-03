@@ -45,10 +45,25 @@ caches it for up to 30 minutes more. To drop back to sandbox mode (Publish only 
 `~/.cyclonesoz/edit-room/sandbox/`, viewable at http://localhost:8417/sandbox/), create the file
 `~/.cyclonesoz/edit-room/SANDBOX_MODE`; delete it to go live again.
 
-**How it fits together:** `server.py` (standard-library Python, runs from its own clone in
-`~/.cyclonesoz/edit-room/repo`, refreshed from GitHub when the editor loads) uses
+**How it fits together:** `server.py` (standard-library Python) works on its own clone of this repo
+in `~/.cyclonesoz/edit-room/repo`, refreshed from GitHub when the editor loads, and uses
 `pipeline/manual_compose.py`, the same code the nightly pipeline uses to carry edits forward, so
 the preview, the publish and the overnight carry-forward always agree.
+
+**Its code is installed by hand (from 3 Dec 2026, launch security audit).** The clone follows main,
+and main takes commits from GitHub jobs that hold a write token, so code from the clone must never
+run on the Mac by itself. `server.py`, `editor.html`, `install.sh` and `pipeline/manual_compose.py`
+run from a fixed copy in `~/.cyclonesoz/edit-room/code` (the LaunchAgent points there; the server
+refuses to start from the clone). The clone is data only. When main has newer edit room code, the
+editor says so and keeps running the installed copy. To update, look at what changed on GitHub, then
+run the installed copy of the installer. It shows the commit and every changed line, and installs
+only if you type `yes`:
+
+    ~/.cyclonesoz/edit-room/code/editroom/install.sh
+
+The copy it replaces is kept in `~/.cyclonesoz/edit-room/code.old`. So a change to `editroom/` or
+`manual_compose.py` merged to main is not live in the edit room until someone runs the installer
+(the nightly pipeline on GitHub uses main's `manual_compose.py` straight away, as before).
 
 **Restart / stop:**
 `launchctl kickstart -k gui/$(id -u)/au.com.cyclonesoz.edit-room` /
