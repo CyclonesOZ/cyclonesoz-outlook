@@ -16,6 +16,8 @@ import datetime as dt
 import io
 import json
 import os
+import time
+import urllib.error
 import urllib.request
 
 import numpy as np
@@ -43,13 +45,43 @@ def _gate_key():
     return None
 
 
-def _get(url, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": "cyclonesoz-alert-scan"})
+# One read stuck at 4 am skipped the whole fine grid twice (20 and 23 Nov 2026: "TimeoutError: The
+# read operation timed out", no URL). A morning reads ~900-2,000 frames, normally 0.2-0.7 s each, so
+# one try with a 60 s wait made any single stall fatal. Now each read gets TRIES tries of TIMEOUT
+# seconds, a short pause between, and a failure names the frame and how long it took.
+TRIES = 3
+TIMEOUT = 20
+BACKOFF = (2, 5)
+
+
+class FetchError(Exception):
+    """A read that failed every try. The message names the file (the key travels as a header, so the
+    URL is safe to show), the last error, the tries and the time spent."""
+
+
+def _retryable(e):
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code == 429 or e.code >= 500   # a 403 or 404 will not change on a second try
+    return isinstance(e, OSError)   # timeouts, resets, DNS, TLS (URLError and TimeoutError are OSErrors)
+
+
+def _get(url, timeout=TIMEOUT, tries=TRIES):
     key = _gate_key()
-    if key and url.startswith(BASE):
-        req.add_header("X-Gate-Key", key)
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    t0 = time.time()
+    for n in range(1, tries + 1):
+        req = urllib.request.Request(url, headers={"User-Agent": "cyclonesoz-alert-scan"})
+        if key and url.startswith(BASE):
+            req.add_header("X-Gate-Key", key)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception as e:
+            if n < tries and _retryable(e):
+                time.sleep(BACKOFF[min(n, len(BACKOFF)) - 1])
+                continue
+            raise FetchError("%s: %s: %s, %d %s, %.0f s" % (
+                url.replace(BASE + "/", ""), type(e).__name__, e, n, "try" if n == 1 else "tries",
+                time.time() - t0)) from e
 
 
 def _hours(a, b):

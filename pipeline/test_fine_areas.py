@@ -84,5 +84,61 @@ class OutlineTest(unittest.TestCase):
         self.assertIs(kept[1], sydney)
 
 
+class FetchTest(unittest.TestCase):
+    """fine_grid._get against a local server: a stalled read is retried, and a read that fails every
+    try names the file (20 and 23 Nov 2026: one stuck frame skipped the whole fine grid, unnamed)."""
+
+    def setUp(self):
+        import http.server
+        import threading
+        import fine_grid as G
+        self.G, self.hits = G, {}
+        hits = self.hits
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                n = hits[self.path] = hits.get(self.path, 0) + 1
+                if self.path == "/missing.png":
+                    self.send_error(404)
+                    return
+                if self.path == "/stuck.png" or (self.path == "/once.png" and n == 1):
+                    threading.Event().wait(1.0)   # longer than the test's timeout
+                    return
+                self.send_response(200)
+                self.send_header("Content-Length", "2")
+                self.end_headers()
+                self.wfile.write(b"ok")
+
+            def log_message(self, *a):
+                pass
+
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.srv.daemon_threads = True
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.base = "http://127.0.0.1:%d" % self.srv.server_address[1]
+        self.backoff, G.BACKOFF = G.BACKOFF, (0, 0)
+
+    def tearDown(self):
+        self.G.BACKOFF = self.backoff
+        self.srv.shutdown()
+
+    def test_a_stalled_read_is_tried_again(self):
+        self.assertEqual(self.G._get(self.base + "/once.png", timeout=0.3), b"ok")
+        self.assertEqual(self.hits["/once.png"], 2)
+
+    def test_a_read_that_never_answers_names_the_file(self):
+        with self.assertRaises(self.G.FetchError) as cm:
+            self.G._get(self.base + "/stuck.png", timeout=0.3)
+        self.assertEqual(self.hits["/stuck.png"], 3)
+        self.assertIn("/stuck.png", str(cm.exception))
+        self.assertIn("3 tries", str(cm.exception))
+
+    def test_a_404_is_not_tried_again(self):
+        with self.assertRaises(self.G.FetchError) as cm:
+            self.G._get(self.base + "/missing.png", timeout=0.3)
+        self.assertEqual(self.hits["/missing.png"], 1)
+        self.assertIn("HTTPError", str(cm.exception))
+
+
 if __name__ == "__main__":
     unittest.main()
