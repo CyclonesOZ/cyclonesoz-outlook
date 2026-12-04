@@ -3,14 +3,24 @@ name: Outlook watchdog
 # Catches the failure mode that actually cost a day of back-and-forth on 26-28 Aug 2026: the
 # scheduled daily-outlook.yml trigger silently not firing at all (2 straight days), then firing
 # nearly 4 hours late even after being fixed -- in both cases nobody found out until a human
-# noticed the map looked stale and asked. This runs once, late in the day (23:00 UTC = 7am AWST,
-# generous room past the 18:00 UTC/2am AWST slot even accounting for the ~4h scheduler lateness
-# already observed), checks whether today's outlook.json actually landed, and if not -- and
-# nothing is already running -- triggers one retry itself rather than waiting for a human to
-# notice. If that retry also fails, daily-outlook.yml's own failure is what notifies you (GitHub
-# emails the repo owner on workflow failure by default) -- this workflow doesn't loop or retry
-# more than once a day, matching the same "exactly one retry, not a loop" philosophy already
-# used for the per-point retry pass inside build_outlook.R.
+# noticed the map looked stale and asked.
+#
+# Runs at 23:00 UTC (7am AWST) and checks whether this morning's outlook has landed: one whose
+# run_date is at or after the most recent 19:30 UTC (03:30 AWST). ECMWF's 12Z run lands ~19:45 UTC
+# and the Mac triggers the build at 19:52, 20:30 and 21:30 UTC. If it hasn't landed, and no
+# daily-outlook.yml run is in progress, it triggers one retry rather than waiting for a human.
+#
+# It only retries between 20:30 and 03:59 UTC (04:30-11:59 AWST). GitHub often delivers schedules
+# in this repo hours off time (09:06, 11:37, 15:48 and 18:04 UTC have all been seen). A retry is a
+# workflow_dispatch, which always builds, so one dispatched at, say, 16:00-19:30 UTC would build
+# from an older ECMWF run and alert-scan.yml would send the next morning's email after midnight
+# AWST -- what the stray 15:48 UTC schedule did on 2 Dec 2026. An off-time delivery logs that it
+# is not retrying and exits 0.
+#
+# If the retry also fails, daily-outlook.yml's own failure is what notifies you (GitHub emails the
+# repo owner on workflow failure by default) -- this workflow doesn't loop or retry more than once,
+# matching the same "exactly one retry, not a loop" philosophy already used for the per-point
+# retry pass inside build_outlook.R.
 
 on:
   schedule:
@@ -25,28 +35,39 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: Check outlook freshness, retrigger if stale and nothing is running
+      - name: Check this morning's outlook landed, retry once if not (04:30-11:59 AWST only)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
         run: |
-          set -e
-          RUN_DATE=$(curl -sf "https://raw.githubusercontent.com/$REPO/main/docs/outlook.json" | python3 -c "import json,sys; print(json.load(sys.stdin)['run_date'])")
-          RUN_EPOCH=$(date -d "$RUN_DATE" +%s)
-          NOW_EPOCH=$(date -u +%s)
-          AGE_HOURS=$(( (NOW_EPOCH - RUN_EPOCH) / 3600 ))
-          echo "Live outlook.json run_date=$RUN_DATE ($AGE_HOURS hours old)"
+          set -eo pipefail
+          # Prints: run_date, hours old, 1/0 for "inside 20:30-03:59 UTC", 1/0 for "built since the
+          # most recent 19:30 UTC", that 19:30 UTC, and the time now (UTC).
+          OUT=$(curl -sf "https://raw.githubusercontent.com/$REPO/main/docs/outlook.json" | python3 -c "import json,sys,datetime as d; u=d.timezone.utc; r=json.load(sys.stdin)['run_date']; t=d.datetime.fromisoformat(r.replace('Z','+00:00')); t=t if t.tzinfo else t.replace(tzinfo=u); n=d.datetime.now(u); s=n.replace(hour=19,minute=30,second=0,microsecond=0); s=s if n>=s else s-d.timedelta(days=1); m=n.hour*60+n.minute; print(r, int((n-t).total_seconds()//3600), int(m>=20*60+30 or m<4*60), int(t>=s), s.strftime('%Y-%m-%dT%H:%MZ'), n.strftime('%H:%M'))")
+          read -r RUN_DATE AGE_H IN_WINDOW BUILT SLOT NOW_HM <<< "$OUT"
+          echo "Live outlook.json run_date=$RUN_DATE (${AGE_H}h old). Now $NOW_HM UTC, triggered by $EVENT."
+          echo "Built since $SLOT (03:30 AWST): $BUILT. Inside the 20:30-03:59 UTC retry window: $IN_WINDOW."
 
-          if [ "$AGE_HOURS" -lt 12 ]; then
-            echo "Fresh enough (published within the last 12h) -- nothing to do."
+          if [ "$IN_WINDOW" != "1" ]; then
+            if [ "$EVENT" = "schedule" ]; then
+              echo "GitHub delivered this check off time ($NOW_HM UTC; it is scheduled for 23:00) -- not retrying. Retries only run 20:30-03:59 UTC (04:30-11:59 AWST); outside that a build could come from an older ECMWF run or send the morning email at the wrong time."
+            else
+              echo "Run by hand at $NOW_HM UTC, outside the 20:30-03:59 UTC (04:30-11:59 AWST) retry window -- not retrying. Run daily-outlook.yml directly if you want a build now."
+            fi
+            exit 0
+          fi
+
+          if [ "$BUILT" = "1" ]; then
+            echo "This morning's outlook is already built (run_date $RUN_DATE is at or after $SLOT) -- nothing to do."
             exit 0
           fi
 
           IN_PROGRESS=$(gh run list --repo "$REPO" --workflow daily-outlook.yml --status in_progress --json databaseId --jq 'length')
           if [ "$IN_PROGRESS" -gt 0 ]; then
-            echo "A run is already in progress -- leaving it to finish rather than piling on."
+            echo "A daily-outlook.yml run is already in progress -- leaving it to finish rather than piling on."
             exit 0
           fi
 
-          echo "Outlook is stale (>12h old) and nothing is running -- triggering one retry."
+          echo "No outlook built since $SLOT and nothing is running -- triggering one retry of daily-outlook.yml."
           gh workflow run daily-outlook.yml --repo "$REPO"
