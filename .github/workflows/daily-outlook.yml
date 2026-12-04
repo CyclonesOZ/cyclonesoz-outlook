@@ -33,10 +33,14 @@ permissions:
 
 jobs:
   gate:
-    # A SCHEDULED run skips itself when an outlook under 8 hours old is already published: that
-    # covers the backup slot after a successful first slot, and a schedule GitHub delivers hours
-    # late after a manual run. Manual and watchdog runs (workflow_dispatch) always build. Reads the
-    # live outlook from origin/main at run time, not from the event's commit, which can be stale.
+    # A SCHEDULED run builds only in the morning window, 19:30-23:59 UTC (03:30-07:59 AWST), and
+    # only if no outlook has been built since 19:30 UTC today: that covers the backup slot after a
+    # successful first slot, and a schedule GitHub delivers hours late after the Mac's trigger.
+    # Outside the window it skips: on 2 Dec 2026 GitHub delivered a schedule at 15:48 UTC, it built
+    # from ECMWF's 06Z run (the 12Z lands ~19:45), the morning email went at 00:08 AWST, and the
+    # Mac's 03:52 trigger then saw a 3 h old outlook and stood down (it used to skip anything under
+    # 8 h old). Manual and watchdog runs (workflow_dispatch) always build. Reads the live outlook
+    # from origin/main at run time, not from the event's commit, which can be stale.
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -46,10 +50,14 @@ jobs:
       - id: fresh
         run: |
           git fetch -q --depth=1 origin main
-          AGE_H=$(git show FETCH_HEAD:docs/outlook.json | python3 -c "import json,sys,datetime as d; t=d.datetime.fromisoformat(json.load(sys.stdin)['run_date'].replace('Z','+00:00')); print(int((d.datetime.now(d.timezone.utc)-t).total_seconds()//3600))")
-          echo "Live outlook is ${AGE_H}h old; triggered by ${{ github.event_name }}."
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$AGE_H" -lt 8 ]; then
-            echo "A fresh outlook is already published -- skipping this scheduled run."
+          # Prints: hours old, then 1/0 for "inside 19:30-23:59 UTC", then 1/0 for "built since 19:30 UTC today".
+          read -r AGE_H IN_WINDOW BUILT_TODAY < <(git show FETCH_HEAD:docs/outlook.json | python3 -c "import json,sys,datetime as d; t=d.datetime.fromisoformat(json.load(sys.stdin)['run_date'].replace('Z','+00:00')); n=d.datetime.now(d.timezone.utc); slot=n.replace(hour=19,minute=30,second=0,microsecond=0); print(int((n-t).total_seconds()//3600), int(n>=slot), int(t>=slot))")
+          echo "Live outlook is ${AGE_H}h old; in the morning window: ${IN_WINDOW}; built since 19:30 UTC today: ${BUILT_TODAY}; triggered by ${{ github.event_name }}."
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$IN_WINDOW" != "1" ]; then
+            echo "Outside the 19:30-23:59 UTC window (GitHub delivered this schedule off time) -- skipping; it would build from an older model run."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event_name }}" = "schedule" ] && [ "$BUILT_TODAY" = "1" ]; then
+            echo "This morning's outlook is already published -- skipping this scheduled run."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
