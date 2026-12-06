@@ -1,0 +1,104 @@
+name: Admin app outlook editor
+
+# The GitHub side of the outlook editor in the CyclonesOZ admin app (cyclonesoz.com.au/hq/outlook).
+# Josh, 5 Dec 2026: "We need the Severe Storm Outlook editor on the app as well. I need to be able
+# to edit that and send that off" -- published through here so it works with the Mac off.
+#
+# Two jobs, both pipeline/phone_editor.py (see the top of that file):
+#   state    writes docs/archive/manual/editor-state.json, what the phone editor opens on. Runs after
+#            every nightly build, after every edit room publish from the Mac (a push that changes
+#            edits.json), and when the app asks for it.
+#   publish  the phone's edit, built, checked and published exactly as the edit room's Publish.
+#
+# Who can start it: the admin app's Base44 function outlookEditor, for Josh's accounts only, with a
+# fine-grained token that can do nothing but start and read this repo's workflows (no Contents
+# permission: it can't change code or the outlook itself). Everything the phone sends arrives as
+# workflow inputs, which reach the script only as environment variables (never pasted into the
+# shell) and are checked strictly there.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "state (refresh what the phone opens on) or publish (needs edit)"
+        type: choice
+        options: [state, publish]
+        default: state
+      edit:
+        description: "publish only: the edit, gzip + base64 JSON (sent by the admin app)"
+        type: string
+        default: ""
+      request_id:
+        description: "set by the admin app to find this run again"
+        type: string
+        default: ""
+      by:
+        description: "who pressed Publish"
+        type: string
+        default: ""
+  workflow_run:
+    workflows: ["Daily storm outlook"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: [docs/archive/manual/edits.json]
+
+# The admin app finds its run by this name.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} {1}', inputs.action, inputs.request_id) || format('state after {0}', github.event_name) }}
+
+# Publishes queue apart from state refreshes: GitHub cancels a WAITING run when another joins its
+# queue, and a refresh (after the nightly run or a Mac publish) must never cancel a waiting publish.
+# A newer refresh replacing a waiting one is fine. If a publish and a refresh push at the same time,
+# the loser starts again from the newest main (below), so the state always follows the last publish.
+# The admin app refuses a second publish while one is queued or running.
+concurrency:
+  group: phone-editor-${{ github.event_name == 'workflow_dispatch' && inputs.action == 'publish' && 'publish' || 'state' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # commit the published outlook, as the edit room does from the Mac
+
+# PINNED like daily-outlook.yml (3 Dec 2026 security audit): the checkout action by commit SHA,
+# the runner image by version, and the script uses Python's standard library only.
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+
+      - name: Build, check and commit
+        env:
+          ACTION: ${{ github.event_name == 'workflow_dispatch' && inputs.action || 'state' }}
+          EDIT: ${{ inputs.edit }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          BY: ${{ inputs.by }}
+          PHONE_EDITOR_MSG: ${{ runner.temp }}/phone-editor-commit.txt
+        run: |
+          set -euo pipefail
+          case "$ACTION" in state|publish) ;; *) echo "::error title=problem::Unknown action."; exit 1 ;; esac
+          git config user.name  "${{ github.event_name == 'workflow_dispatch' && inputs.action == 'publish' && 'Josh Toohey' || 'outlook-bot' }}"
+          git config user.email "${{ github.event_name == 'workflow_dispatch' && inputs.action == 'publish' && 'josh@cyclonesoz.com.au' || 'actions@github.com' }}"
+          # Each attempt starts from a fresh main, so a push that loses a race (the nightly run,
+          # the alert scan, a Mac publish) is rebuilt on top of whatever landed, as the edit room does.
+          for i in 1 2 3; do
+            git fetch -q --depth=1 origin main
+            git reset -q --hard FETCH_HEAD
+            python3 pipeline/phone_editor.py "$ACTION"
+            git add docs/outlook.json docs/archive
+            if git diff --cached --quiet; then
+              echo "Nothing changed."
+              exit 0
+            fi
+            git commit -q -F "$PHONE_EDITOR_MSG"
+            if git push -q origin HEAD:main; then
+              echo "Pushed $(git rev-parse --short HEAD)."
+              exit 0
+            fi
+            echo "Push lost a race (attempt $i of 3); starting again from the newest main."
+          done
+          echo "::error title=problem::Couldn't push to GitHub after 3 tries. Publish again in a minute."
+          exit 1
