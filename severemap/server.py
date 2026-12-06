@@ -6,7 +6,7 @@ the local host map which is zoomable".
 
 The page holds no data. The email's link carries the areas after the '#', which a browser never
 sends to any server, so nothing about a possible alert is stored or published anywhere new (this
-repo is public; see pipeline/morning_email.py map_link). This server only hands out the page and
+repo is public; see pipeline/morning_email.py map_fragment). This server only hands out the page and
 passes two kinds of request through, so the page can be same-origin:
 
   /tiles/...   -> https://tiles.cyclonesoz.com/...   our own basemap (Range requests for PMTiles).

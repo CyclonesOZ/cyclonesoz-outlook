@@ -69,11 +69,16 @@ or run the Alert scan workflow by hand with "morning_test" ticked (emails it und
 Wind gusts (`gust_minor`, `gust_mod`) were added for it on 19 Nov; they are not calibrated.
 
 **The map** (Josh, 19 Nov: "email gives me the details, plus a link to the local host map which is
-zoomable"). The email opens with a link to `http://localhost:8419/`, served on Josh's Mac by
+zoomable"). The email opens with two links. **Map** goes to the admin-only severe watch on the
+website, `https://cyclonesoz.com.au/hq/severe-watch`, so it opens on Josh's phone and laptop too
+(Josh, 6 Dec 2026: "Yes, use /hq"). That page shows what the Mac's refresh uploads (from about
+4:25 am). **Mac map** goes to `http://localhost:8419/`, served on Josh's Mac by
 `severemap/server.py` (installed to run at login by `sh severemap/install.sh`; run it again after
-changing the map). The areas travel in the link after the `#`, which a browser never sends to a
-server, so no draft area is published: this repo and its Actions logs are public. The page draws
-our own basemap from tiles.cyclonesoz.com through the local server. The link only works on that Mac.
+changing the map), with the model overlays. That one only works on that Mac, and
+`severemap/refresh.py` finds the day's areas by matching it in the printed email, so keep it there.
+The areas travel in both links after the `#`, which a browser never sends to a server, so no draft
+area is published: this repo and its Actions logs are public. The Mac page draws our own basemap
+from tiles.cyclonesoz.com through the local server.
 
 **Outlines, refined wind/rain/hail, overlays** (Josh, 20 Nov 2026: "make the shapes and polygon drafts a
 lot better", "nice and smooth, like the polygons I've been producing", the 20-40% wind overstatement,

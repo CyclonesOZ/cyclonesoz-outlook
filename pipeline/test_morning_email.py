@@ -121,7 +121,9 @@ class MorningEmailTest(unittest.TestCase):
         subject, body = M.compose(run, TH, [event(DATES[0], pts[:1], ["wind_mod"]), event(DATES[2], pts, ["wind_mod"])],
                                   REAL_DISTRICTS, [])
         link = body.split("Map: ")[1].split("\n")[0]
-        self.assertTrue(link.startswith("http://localhost:8419/#2."))
+        self.assertTrue(link.startswith("https://cyclonesoz.com.au/hq/severe-watch#2."))
+        mac = body.split("Mac map: ")[1].split("\n")[0]
+        self.assertEqual(mac, "http://localhost:8419/" + link[link.index("#"):])  # same areas on both links
         data = self._unpack(link, "#2.")
         self.assertEqual(data["days"], ["Thu 19", "Fri 20", "Sat 21"])
         n, fam, level, head, when, bits, outer, inner, seed = data["i"][0]
@@ -132,7 +134,24 @@ class MorningEmailTest(unittest.TestCase):
             self.assertTrue(F._inside((lon, lat), ring))
         self.assertFalse(F._inside((146.0, -32.5), ring))
         self.assertEqual(seed["key"], "scan:2026-11-18T20:00:00Z:1")
-        self.assertIn('<a href="http://localhost:8419/#2.', M.to_html(body))
+        page = M.to_html(body)
+        self.assertIn('<a href="https://cyclonesoz.com.au/hq/severe-watch#2.', page)
+        self.assertIn('<a href="http://localhost:8419/#2.', page)
+
+    def test_mac_refresh_still_finds_the_map_link(self):
+        # severemap/refresh.py takes the areas for the Mac's map (and its /hq upload) out of the
+        # printed email by matching the Mac link. If the Map line changes, this must still match.
+        import importlib.util
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "severemap", "refresh.py")
+        spec = importlib.util.spec_from_file_location("severemap_refresh", path)
+        refresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(refresh)
+        pts = [(-30.0, 146.0), (-30.72, 146.0), (-30.0, 146.72)]
+        run = run_with({p: [rec(cape=2500, shear=40, wind=2, cat=3)] * 4 for p in pts})
+        subject, body = M.compose(run, TH, [event(DATES[1], pts, ["storms_minor", "wind_mod"])], REAL_DISTRICTS, [])
+        m = refresh.LINK.search(body)
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group(1), body.split("Map: ")[1].split("\n")[0].split("severe-watch", 1)[1])
 
     @unittest.skipUnless(HAVE_NUMPY, "outlines need numpy, scipy and contourpy")
     def test_post_alert_link_carries_a_drawn_draft(self):
@@ -162,7 +181,8 @@ class MorningEmailTest(unittest.TestCase):
             s = self._unpack(body.split("Post Alert: ")[1].split("\n")[0], "#seed=1.")
             self.assertEqual(s["v"], 1)
             self.assertEqual(sorted(s["cells"]), [[-30.72, 146.0, 0], [-30.0, 146.0, 1], [-30.0, 146.72, 0]])
-            self.assertTrue(body.split("Map: ")[1].startswith("http://localhost:8419/#1."))
+            self.assertTrue(body.split("Map: ")[1].startswith("https://cyclonesoz.com.au/hq/severe-watch#1."))
+            self.assertTrue(body.split("Mac map: ")[1].startswith("http://localhost:8419/#1."))
             self.assertIn("outlines SKIPPED", body)
         finally:
             if saved is None:

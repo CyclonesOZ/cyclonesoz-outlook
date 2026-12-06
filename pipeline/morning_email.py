@@ -7,8 +7,9 @@ Alert writer on the cyclonesoz post alert system."
 
 Then, on the first one: "this is a joke, way too long. can we make a localhost map that shows me
 where the severe weather is expected?" and "email gives me the details, plus a link to the local
-host map which is zoomable". So each item is five lines, and the email opens with a link to the map
-(severemap/, served on Josh's Mac) that carries the areas after the '#' (map_link).
+host map which is zoomable". So each item is five lines, and the email opens with two links that
+carry the areas after the '#' (map_fragment): the admin-only severe watch on the website, which opens
+on Josh's phone and laptop, then the zoomable map on his Mac (severemap/), which has the model overlays.
 
 Runs inside the alert scan (alert-scan.yml), straight after the 3:52 am AWST model run, so it lands
 between about 4 and 4:45 am Perth time. It takes the scan's events for model days 1-3, merges the
@@ -44,8 +45,13 @@ POSTCODES = os.path.join(ROOT, "data", "postcodes", "postcodes.json")
 PERTH = ZoneInfo("Australia/Perth")
 TO = os.environ.get("MORNING_TO") or "josh@cyclonesoz.com.au"
 FROM = "CyclonesOZ Alert Scan <josh@cyclonesoz.com.au>"  # cyclonesoz.com.au is verified in Resend
-# The map server Josh runs on his Mac (severemap/install.sh). The link only works on that Mac.
-MAP_URL = os.environ.get("MORNING_MAP_URL") or "http://localhost:8419/"
+# The email's Map link: the admin-only severe watch on the website, so it opens on Josh's phone and
+# laptop too (Josh, 27 Nov 2026, on the Mac-only link: "comes up with server not found"; 6 Dec, on
+# pointing it at /hq: "Yes, use /hq"). Admin sign-in; the areas after the '#' never reach a server.
+MAP_URL = os.environ.get("MORNING_MAP_URL") or "https://cyclonesoz.com.au/hq/severe-watch"
+# The map server Josh runs on his Mac (severemap/install.sh), with the model overlays. Only works on
+# that Mac. severemap/refresh.py reads this link out of the printed email, so it stays in the text.
+MAC_MAP_URL = "http://localhost:8419/"
 
 DAYS = 3
 MERGE_DEG = 1.5      # the same hazard within ~150 km, any of the 3 days, is the same item
@@ -621,11 +627,11 @@ def post_alert_link(seed):
     return POST_ALERT_URL + "#seed=1." + _pack(seed)
 
 
-def map_link(run, entries):
-    """Link to the zoomable map (severemap/) on Josh's Mac, with the areas after the '#'.
+def map_fragment(run, entries):
+    """The areas for the map links, the part after the '#'. The same fragment goes on both links.
 
     entries: (number in the email or 0, item, headline, Post Alert seed). Format, read by
-    severemap/index.html: "#1." + _pack({v, run, days, step, i: [[n, family, level, headline, when,
+    severemap/index.html and the website's /hq/severe-watch: "#1." + _pack({v, run, days, step, i: [[n, family, level, headline, when,
     [[lat, lon, day bits, inner]...], seed without v/step/cells]...]}). The map rebuilds each seed for
     its "Add to Post Alert drafts" button from the cells.
 
@@ -643,7 +649,7 @@ def map_link(run, entries):
             out.append([n, it["fam"], it["level"], head, days_text(it["dates"]), bits, seed["outer"], seed["inner"],
                         {k: v for k, v in seed.items() if k not in ("v", "outer", "inner")}])
         run_local = _run_local(run["run_date"])
-        return MAP_URL + "#2." + _pack({
+        return "#2." + _pack({
             "v": 2, "run": "%s %s AWST" % (run_local.strftime("%a %-d %b"), _clock(run_local)),
             "days": [dt.date.fromisoformat(d).strftime("%a %-d") for d in run["dates"][:DAYS]],
             "dates": run["dates"][:DAYS], "model": run.get("fine_key") or "", "i": out})
@@ -654,7 +660,7 @@ def map_link(run, entries):
                     [list(key_ll(k)) + [b, 1 if key_ll(k) in inner else 0] for k, b in sorted(_day_bits(run, it).items())],
                     {k: v for k, v in seed.items() if k not in ("v", "step", "cells")}])
     run_local = _run_local(run["run_date"])
-    return MAP_URL + "#1." + _pack({
+    return "#1." + _pack({
         "v": 1, "run": "%s %s AWST" % (run_local.strftime("%a %-d %b"), _clock(run_local)),
         "days": [dt.date.fromisoformat(d).strftime("%a %-d") for d in run["dates"][:DAYS]],
         "step": _grid_step(run), "i": out})
@@ -747,7 +753,9 @@ def compose(run, th, events, districts, data_notes=(), fine=None):
     body = ["3-day severe watch, %s to %s. Model run %s %s AWST." % (
         days_text([first]), days_text([last]), run_local.strftime("%a %-d %b"), _clock(run_local))]
     if items:
-        body.append("Map: " + map_link(run, [(n, d[0], h, sd) for n, (d, h, sd) in enumerate(zip(described, heads, seeds), 1)] + others))
+        frag = map_fragment(run, [(n, d[0], h, sd) for n, (d, h, sd) in enumerate(zip(described, heads, seeds), 1)] + others)
+        body.append("Map: " + MAP_URL + frag)
+        body.append("Mac map: " + MAC_MAP_URL + frag)
     body.append("")
     for n, ((it, _, facts, cond, writer, notes), head, seed) in enumerate(zip(described, heads, seeds), 1):
         body += ["%d. %s" % (n, head), "   " + facts, "   " + cond, "   " + writer, "   Notes: " + notes,
@@ -775,8 +783,11 @@ def to_html(text):
     out = []
     for line in text.split("\n"):
         if line.startswith("Map: "):
-            out.append('<div style="margin:6px 0">Map: <a href="%s">open the zoomable map</a> (on your Mac)</div>'
+            out.append('<div style="margin:6px 0 2px">Map: <a href="%s">open the severe watch</a> (cyclonesoz.com.au, admin sign-in)</div>'
                        % html.escape(line[5:], quote=True))
+        elif line.startswith("Mac map: "):
+            out.append('<div style="margin:0 0 6px">On the Mac: <a href="%s">zoomable map with model overlays</a></div>'
+                       % html.escape(line[9:], quote=True))
         elif line.startswith("   Post Alert: "):
             out.append('<div style="margin-left:18px"><a href="%s">Add to Post Alert drafts</a></div>'
                        % html.escape(line[15:], quote=True))
