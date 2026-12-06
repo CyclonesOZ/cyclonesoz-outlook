@@ -1,143 +1,159 @@
-[Front Line] ACTION: 12 episode(s) to look at (5 multi-day, 7 one-off) (model run Sun 6 Dec 04:02 AWST)
+[Front Line] ACTION: 10 episode(s) to look at (3 multi-day, 7 one-off) (model run Mon 7 Dec 04:02 AWST)
 
 LIVE scan. Shadow mode: this goes only to you, nothing is published to subscribers.
 
-Model: ecmwf_ifs025, second opinion GFS. Run 2026-12-05T20:02:47Z UTC. Scanned days 1-7 against alerts/thresholds.json.
-24 daily detections grouped into 12 episodes (5 multi-day, 7 one-off). Thunderstorm rules read your published map.
+Model: ecmwf_ifs025, second opinion GFS. Run 2026-12-06T20:02:57Z UTC. Scanned days 1-7 against alerts/thresholds.json.
+21 daily detections grouped into 10 episodes (3 multi-day, 7 one-off). Thunderstorm rules read your published map.
 
-MULTI-DAY EPISODE  Sun 6 Dec to Thu 10 Dec  (5 days)  Fire weather
-   Peak:    Moderate on Sun 6 Dec, 127 model points
-   Where:   Channel Country, North West, North West Pastoral, North East Pastoral, Lower Western, Eucla
+MULTI-DAY EPISODE  Mon 7 Dec to Fri 11 Dec  (5 days)  Fire weather
+   Peak:    Minor on Wed 9 Dec, 120 model points
+   Where:   North East Pastoral, Channel Country, Simpson, Upper Western, Lower Western, North West Pastoral
    By day:
-      Sun 6 Dec  Minor          6 pts  Severe fire danger (FFDI 50+)  [WEAKENED]
-      Sun 6 Dec  Moderate     127 pts  Extreme fire danger (FFDI 100+); Severe fire danger (FFDI 50+)  [ESCALATED]
-      Mon 7 Dec  Minor         73 pts  Severe fire danger (FFDI 50+)  [WEAKENED]
-      Mon 7 Dec  Minor         15 pts  Severe fire danger (FFDI 50+)  [WEAKENED]
-      Tue 8 Dec  Minor         60 pts  Severe fire danger (FFDI 50+)
-      Wed 9 Dec  Minor         97 pts  Severe fire danger (FFDI 50+)  [ESCALATED]
-      Thu 10 Dec Minor         37 pts  Severe fire danger (FFDI 50+)  [NEW]
-   Basis:   raw model run
-
-ONE-OFF  Sun 6 Dec  Fire weather
-   Peak:    Minor on Sun 6 Dec, 7 model points
-   Where:   Gascoyne, Central West
-   WEAKENED  Sun 6 Dec  (day 1)
-      Where:   Gascoyne, Central West  [centre -26.4, 115.6; 7 model points]
-      Window:  Sun 6 Dec 08:00 AWST to Mon 7 Dec 08:00 AWST  (model day is 00Z-24Z)
-      Why:     Severe fire danger (FFDI 50+)
-      Peak:    CAPE 300, shear 24 kt, SCP 0.1, SHIP 0.0, DCAPE 1341, rain up to 0 mm (2 mm over 3 days from this one); hail tier 0, wind tier 0
-      Your published map: up to none over these points
-      Was:     11 points, level 1  ->  now 7 points, level 1
-   Basis:   raw model run
-
-ONE-OFF  Sun 6 Dec  Fire weather
-   Peak:    Minor on Sun 6 Dec, 6 model points
-   Where:   North Interior, South Interior
-   NEW  Sun 6 Dec  (day 1)
-      Where:   North Interior, South Interior  [centre -23.3, 127.9; 6 model points]
-      Window:  Sun 6 Dec 08:00 AWST to Mon 7 Dec 08:00 AWST  (model day is 00Z-24Z)
-      Why:     Severe fire danger (FFDI 50+)
-      Peak:    CAPE 233, shear 33 kt, SCP 0.1, SHIP 0.0, DCAPE 1247, rain up to 1 mm (13 mm over 3 days from this one); hail tier 0, wind tier 0
-      Your published map: up to TSTM over these points
-   Basis:   raw model run
-
-ONE-OFF  Sun 6 Dec  Thunderstorms
-   Peak:    Minor on Sun 6 Dec, 3 model points
-   Where:   Gulf Country, Carpentaria
-   WEAKENED  Sun 6 Dec  (day 1)
-      Where:   Gulf Country, Carpentaria  [centre -16.7, 138.2; 3 model points]
-      Window:  Sun 6 Dec 10:00 AEST to Mon 7 Dec 10:00 AEST  (model day is 00Z-24Z)
-      Why:     Severe storms (MDT); Damaging winds (90+ km/h)
-      Peak:    CAPE 3981, shear 30 kt, SCP 2.8, SHIP 0.3, DCAPE 1015, rain up to 4 mm (10 mm over 3 days from this one); hail tier 0, wind tier 1
-      Your published map: up to MDT over these points
-      Was:     3 points, level 2  ->  now 3 points, level 1
-   Basis:   your published (edited) map
-
-MULTI-DAY EPISODE  Sun 6 Dec to Tue 8 Dec  (3 days)  Thunderstorms
-   Peak:    Minor on Sun 6 Dec, 1 model points
-   Where:   Peninsula
-   By day:
-      Sun 6 Dec  Minor          1 pts  Severe storms (MDT)
-      Tue 8 Dec  Minor          1 pts  Severe storms (MDT)  [NEW]
-   Basis:   your published (edited) map
-
-MULTI-DAY EPISODE  Tue 8 Dec to Wed 9 Dec  (2 days)  Thunderstorms
-   Peak:    Significant on Tue 8 Dec, 16 model points
-   Where:   North West Slopes & Plains, Darling Downs and Granite Belt, Maranoa and Warrego, Central West Slopes & Plains, Northern Tablelands
-   By day:
-      Tue 8 Dec  Significant   16 pts  Very destructive winds (160+ km/h); Widespread severe storms (MDT)  [ESCALATED]
-      Wed 9 Dec  Minor          3 pts  Severe storms (MDT)  [NEW]
-      Wed 9 Dec  Minor          1 pts  Severe storms (MDT)  [NEW]
-   Basis:   your published (edited) map
-
-MULTI-DAY EPISODE  Tue 8 Dec to Wed 9 Dec  (2 days)  Fire weather
-   Peak:    Minor on Tue 8 Dec, 12 model points
-   Where:   Pilbara, North Interior, Kimberley
-   By day:
-      Tue 8 Dec  Minor         12 pts  Severe fire danger (FFDI 50+)  [NEW]
-      Wed 9 Dec  Minor         10 pts  Severe fire danger (FFDI 50+)  [NEW]
+      Mon 7 Dec  Minor         76 pts  Severe fire danger (FFDI 50+)
+      Mon 7 Dec  Minor         14 pts  Severe fire danger (FFDI 50+)
+      Mon 7 Dec  Minor          7 pts  Severe fire danger (FFDI 50+)  [NEW]
+      Tue 8 Dec  Minor         72 pts  Severe fire danger (FFDI 50+)  [ESCALATED]
+      Tue 8 Dec  Minor          8 pts  Severe fire danger (FFDI 50+)  [NEW]
+      Wed 9 Dec  Minor        120 pts  Severe fire danger (FFDI 50+)
+      Thu 10 Dec Minor         55 pts  Severe fire danger (FFDI 50+)
+      Fri 11 Dec Minor         98 pts  Severe fire danger (FFDI 50+)  [NEW]
    Basis:   raw model run
 
 ONE-OFF  Tue 8 Dec  Thunderstorms
-   Peak:    Minor on Tue 8 Dec, 2 model points
-   Where:   Peninsula
-   NEW  Tue 8 Dec  (day 3)
-      Where:   Peninsula  [centre -15.1, 144.7; 2 model points]
+   Peak:    Moderate on Tue 8 Dec, 3 model points
+   Where:   North West Slopes & Plains, Darling Downs and Granite Belt
+   WEAKENED  Tue 8 Dec  (day 2)
+      Where:   North West Slopes & Plains, Darling Downs and Granite Belt  [centre -28.9, 149.3; 3 model points]
       Window:  Tue 8 Dec 10:00 AEST to Wed 9 Dec 10:00 AEST  (model day is 00Z-24Z)
-      Why:     Severe storms (MDT)
-      Peak:    CAPE 3159, shear 29 kt, SCP 0.4, SHIP 0.3, DCAPE 886, rain up to 4 mm (8 mm over 3 days from this one); hail tier 0, wind tier 1
+      Why:     Destructive winds (125+ km/h); Severe storms (MDT); Damaging winds (90+ km/h)
+      Peak:    CAPE 1961, shear 39 kt, SCP 9.5, SHIP 0.6, DCAPE 960, rain up to 5 mm (8 mm over 3 days from this one); hail tier 1, wind tier 2
       Your published map: up to MDT over these points
+      Was:     16 points, level 3  ->  now 3 points, level 2
    Basis:   your published (edited) map
 
-MULTI-DAY EPISODE  Wed 9 Dec to Thu 10 Dec  (2 days)  Fire weather
-   Peak:    Minor on Thu 10 Dec, 17 model points
-   Where:   Gascoyne, Pilbara
+MULTI-DAY EPISODE  Tue 8 Dec to Fri 11 Dec  (4 days)  Fire weather
+   Peak:    Minor on Tue 8 Dec, 15 model points
+   Where:   Gascoyne, Pilbara, Central West
    By day:
-      Wed 9 Dec  Minor         11 pts  Severe fire danger (FFDI 50+)  [WEAKENED]
-      Wed 9 Dec  Minor          9 pts  Severe fire danger (FFDI 50+)  [NEW]
-      Thu 10 Dec Minor         17 pts  Severe fire danger (FFDI 50+)  [NEW]
+      Tue 8 Dec  Minor         15 pts  Severe fire danger (FFDI 50+)  [NEW]
+      Wed 9 Dec  Minor         12 pts  Severe fire danger (FFDI 50+)
+      Thu 10 Dec Minor         13 pts  Severe fire danger (FFDI 50+)
+      Fri 11 Dec Minor         10 pts  Severe fire danger (FFDI 50+)  [NEW]
    Basis:   raw model run
 
 ONE-OFF  Wed 9 Dec  Thunderstorms
-   Peak:    Minor on Wed 9 Dec, 1 model points
-   Where:   North West Slopes & Plains
-   NEW  Wed 9 Dec  (day 4)
-      Where:   North West Slopes & Plains  [centre -31.3, 151.2; 1 model points]
-      Window:  Wed 9 Dec 11:00 AEDT to Thu 10 Dec 11:00 AEDT  (model day is 00Z-24Z)
-      Why:     Severe storms (MDT)
-      Peak:    CAPE 2558, shear 34 kt, SCP 6.9, SHIP 0.6, DCAPE 912, rain up to 2 mm (2 mm over 3 days from this one); hail tier 1, wind tier 3
-      Your published map: up to MDT over these points
-   Basis:   your published (edited) map
-
-ONE-OFF  Wed 9 Dec  Thunderstorms
-   Peak:    Minor on Wed 9 Dec, 1 model points
-   Where:   Central West
-   NEW  Wed 9 Dec  (day 4)
-      Where:   Central West  [centre -24.8, 146.1; 1 model points]
+   Peak:    Moderate on Wed 9 Dec, 1 model points
+   Where:   Maranoa and Warrego
+   NEW  Wed 9 Dec  (day 3)
+      Where:   Maranoa and Warrego  [centre -25.5, 145.4; 1 model points]
       Window:  Wed 9 Dec 10:00 AEST to Thu 10 Dec 10:00 AEST  (model day is 00Z-24Z)
-      Why:     Severe storms (MDT)
-      Peak:    CAPE 3152, shear 32 kt, SCP 4.0, SHIP 0.7, DCAPE 715, rain up to 8 mm (10 mm over 3 days from this one); hail tier 1, wind tier 1
+      Why:     Destructive winds (125+ km/h); Severe storms (MDT)
+      Peak:    CAPE 3058, shear 26 kt, SCP 3.2, SHIP 0.6, DCAPE 829, rain up to 10 mm (16 mm over 3 days from this one); hail tier 1, wind tier 2
       Your published map: up to MDT over these points
    Basis:   your published (edited) map
 
-ONE-OFF  Thu 10 Dec  Fire weather
-   Peak:    Minor on Thu 10 Dec, 15 model points
-   Where:   Goldfields, Gascoyne
-   NEW  Thu 10 Dec  (day 5)
-      Where:   Goldfields, Gascoyne  [centre -30.1, 120.3; 15 model points]
-      Window:  Thu 10 Dec 08:00 AWST to Fri 11 Dec 08:00 AWST  (model day is 00Z-24Z)
+ONE-OFF  Thu 10 Dec  Thunderstorms
+   Peak:    Minor on Thu 10 Dec, 1 model points
+   Where:   Wide Bay and Burnett
+   NEW  Thu 10 Dec  (day 4)
+      Where:   Wide Bay and Burnett  [centre -25.5, 151.2; 1 model points]
+      Window:  Thu 10 Dec 10:00 AEST to Fri 11 Dec 10:00 AEST  (model day is 00Z-24Z)
+      Why:     Severe storms (MDT)
+      Peak:    CAPE 3020, shear 27 kt, SCP 3.7, SHIP 0.5, DCAPE 626, rain up to 6 mm (18 mm over 3 days from this one); hail tier 1, wind tier 1
+      Your published map: up to MDT over these points
+   Basis:   your published (edited) map
+
+ONE-OFF  Thu 10 Dec  Thunderstorms
+   Peak:    Minor on Thu 10 Dec, 2 model points
+   Where:   Arnhem
+   NEW  Thu 10 Dec  (day 4)
+      Where:   Arnhem  [centre -12.6, 135.0; 2 model points]
+      Window:  Thu 10 Dec 09:30 ACST to Fri 11 Dec 09:30 ACST  (model day is 00Z-24Z)
+      Why:     Severe storms (MDT)
+      Peak:    CAPE 4317, shear 28 kt, SCP 2.4, SHIP 0.3, DCAPE 1010, rain up to 4 mm (9 mm over 3 days from this one); hail tier 0, wind tier 1
+      Your published map: up to MDT over these points
+   Basis:   your published (edited) map
+
+ONE-OFF  Fri 11 Dec  Fire weather
+   Peak:    Minor on Fri 11 Dec, 27 model points
+   Where:   Eucla, Goldfields, South Interior
+   NEW  Fri 11 Dec  (day 5)
+      Where:   Eucla, Goldfields, South Interior  [centre -30.0, 125.1; 27 model points]
+      Window:  Fri 11 Dec 08:00 AWST to Sat 12 Dec 08:00 AWST  (model day is 00Z-24Z)
       Why:     Severe fire danger (FFDI 50+)
-      Peak:    CAPE 3355, shear 48 kt, SCP 3.9, SHIP 1.2, DCAPE 1336, rain up to 8 mm (8 mm over 3 days from this one); hail tier 1, wind tier 1
+      Peak:    CAPE 1102, shear 29 kt, SCP 0.2, SHIP 0.1, DCAPE 1482, rain up to 2 mm (7 mm over 3 days from this one); hail tier 0, wind tier 0
       Your published map: up to none over these points
    Basis:   raw model run
 
-CLEARED  Tue 8 Dec  (day 4)
-   No longer triggered by the latest run. Last told: 6 points, fire_minor.
+ONE-OFF  Fri 11 Dec  Heavy rain
+   Peak:    Minor on Fri 11 Dec, 2 model points
+   Where:   North Interior
+   NEW  Fri 11 Dec  (day 5)
+      Where:   North Interior  [centre -23.4, 125.6; 2 model points]
+      Window:  Fri 11 Dec 08:00 AWST to Sat 12 Dec 08:00 AWST  (model day is 00Z-24Z)
+      Why:     Persistent rain (3-day region bar)
+      Peak:    CAPE 3583, shear 15 kt, SCP 0.0, SHIP 0.3, DCAPE 770, rain up to 14 mm (49 mm over 3 days from this one); hail tier 0, wind tier 0
+      Your published map: up to TSTM over these points
+   Basis:   raw model run
+
+MULTI-DAY EPISODE  Sat 12 Dec to Sun 13 Dec  (2 days)  Heatwave
+   Peak:    Minor on Sat 12 Dec, 3 model points
+   Where:   Eastern Eyre Peninsula
+   By day:
+      Sat 12 Dec Minor          3 pts  Heatwave (max +12C, warm nights)  [NEW]
+      Sun 13 Dec Minor          3 pts  Heatwave (max +12C, warm nights)  [NEW]
+   Basis:   raw model run
+
+ONE-OFF  Sun 13 Dec  Heatwave
+   Peak:    Minor on Sun 13 Dec, 2 model points
+   Where:   Hunter, Illawarra
+   NEW  Sun 13 Dec  (day 7)
+      Where:   Hunter, Illawarra  [centre -33.8, 150.8; 2 model points]
+      Window:  Sun 13 Dec 11:00 AEDT to Mon 14 Dec 11:00 AEDT  (model day is 00Z-24Z)
+      Why:     Heatwave (max +12C, warm nights)
+      Peak:    CAPE 2849, shear 28 kt, SCP 3.2, SHIP 0.9, DCAPE 1242, rain up to 1 mm (5 mm over 3 days from this one); hail tier 1, wind tier 0
+      Your published map: up to TSTM over these points
+   Basis:   raw model run
+
+CLEARED  Tue 8 Dec  (day 3)
+   No longer triggered by the latest run. Last told: 12 points, fire_minor.
+   Was in: Pilbara, North Interior, Kimberley
+
+CLEARED  Tue 8 Dec  (day 3)
+   No longer triggered by the latest run. Last told: 2 points, storms_minor.
+   Was in: Peninsula
+
+CLEARED  Tue 8 Dec  (day 3)
+   No longer triggered by the latest run. Last told: 1 points, storms_minor.
+   Was in: Peninsula
+
+CLEARED  Wed 9 Dec  (day 4)
+   No longer triggered by the latest run. Last told: 1 points, storms_minor.
+   Was in: North West Slopes & Plains
+
+CLEARED  Wed 9 Dec  (day 4)
+   No longer triggered by the latest run. Last told: 3 points, storms_minor.
+   Was in: North West Slopes & Plains, Northern Tablelands
+
+CLEARED  Wed 9 Dec  (day 4)
+   No longer triggered by the latest run. Last told: 9 points, fire_minor.
    Was in: Gascoyne
 
-CLEARED  Tue 8 Dec  (day 4)
+CLEARED  Wed 9 Dec  (day 4)
    No longer triggered by the latest run. Last told: 1 points, storms_minor.
    Was in: Maranoa and Warrego
+
+CLEARED  Wed 9 Dec  (day 4)
+   No longer triggered by the latest run. Last told: 1 points, storms_minor.
+   Was in: Central West
+
+CLEARED  Wed 9 Dec  (day 4)
+   No longer triggered by the latest run. Last told: 10 points, fire_minor.
+   Was in: Pilbara
+
+CLEARED  Thu 10 Dec  (day 5)
+   No longer triggered by the latest run. Last told: 15 points, fire_minor.
+   Was in: Goldfields, Gascoyne
 
 This is an automatic detection. Thunderstorm rules use your published map; every other hazard uses the
 raw model run, so it does not know about your edits to those. It is not a forecast and not an official warning.

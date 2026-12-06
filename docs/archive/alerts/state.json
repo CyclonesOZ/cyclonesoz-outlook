@@ -1,602 +1,9 @@
 {
- "run_date": "2026-12-05T20:02:47Z",
+ "run_date": "2026-12-06T20:02:57Z",
  "events": [
   {
-   "date": "2026-12-06",
-   "lead": 1,
-   "points": [
-    "-27.70,115.18",
-    "-26.98,115.18",
-    "-26.26,115.18",
-    "-26.26,115.90",
-    "-26.26,116.62",
-    "-25.54,115.18",
-    "-25.54,115.90"
-   ],
-   "n_points": 7,
-   "centroid": [
-    -26.36,
-    115.59
-   ],
-   "bbox": [
-    -27.7,
-    115.18,
-    -25.54,
-    116.62
-   ],
-   "rules": [
-    "fire_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "Gascoyne",
-    "Central West"
-   ],
-   "regions": [
-    "pilbara_gascoyne"
-   ],
-   "peak": {
-    "cape": 300,
-    "shear": 24,
-    "scp": 0.1,
-    "ship": 0,
-    "dcape": 1341,
-    "rain": 0.1,
-    "hail": 0,
-    "wind": 0,
-    "cat": 0,
-    "heat": 0,
-    "snow72": 0.0,
-    "rain3": 2.2
-   },
-   "window_local": "Sun 6 Dec 08:00 AWST to Mon 7 Dec 08:00 AWST",
-   "basis": "raw model run",
-   "start_date": "2026-12-06",
-   "published_cat_max": 0,
-   "published_high": [],
-   "id": "20261206-2",
-   "first_seen": "2026-12-01T19:59:47Z",
-   "episode_id": "E-20261125-3",
-   "told": {
-    "level": 1,
-    "n_points": 7,
-    "centroid": [
-     -26.36,
-     115.59
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
-   "prev": {
-    "level": 1,
-    "n_points": 11,
-    "centroid": [
-     -26.52,
-     115.9
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
-   "episode_kind": "one_off",
-   "episode_day": 1,
-   "episode_days": 1
-  },
-  {
-   "date": "2026-12-06",
-   "lead": 1,
-   "points": [
-    "-23.38,138.94",
-    "-22.66,138.22",
-    "-22.66,138.94",
-    "-22.66,139.66",
-    "-21.94,138.22",
-    "-21.22,138.22"
-   ],
-   "n_points": 6,
-   "centroid": [
-    -22.42,
-    138.7
-   ],
-   "bbox": [
-    -23.38,
-    138.22,
-    -21.22,
-    139.66
-   ],
-   "rules": [
-    "fire_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "Channel Country",
-    "North West"
-   ],
-   "regions": [
-    "qld_inland"
-   ],
-   "peak": {
-    "cape": 530,
-    "shear": 20,
-    "scp": 0.1,
-    "ship": 0,
-    "dcape": 1324,
-    "rain": 0.1,
-    "hail": 0,
-    "wind": 0,
-    "cat": 0,
-    "heat": 0,
-    "snow72": 0.0,
-    "rain3": 0.0
-   },
-   "window_local": "Sun 6 Dec 10:00 AEST to Mon 7 Dec 10:00 AEST",
-   "basis": "raw model run",
-   "start_date": "2026-12-06",
-   "published_cat_max": 0,
-   "published_high": [],
-   "id": "20261206-5",
-   "first_seen": "2026-12-04T20:00:35Z",
-   "episode_id": "E-20261125-3",
-   "told": {
-    "level": 1,
-    "n_points": 6,
-    "centroid": [
-     -22.42,
-     138.7
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
-   "prev": {
-    "level": 1,
-    "n_points": 9,
-    "centroid": [
-     -22.98,
-     138.3
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
-   "episode_kind": "multi_day",
-   "episode_day": 1,
-   "episode_days": 5
-  },
-  {
-   "date": "2026-12-06",
-   "lead": 1,
-   "points": [
-    "-24.10,128.86",
-    "-23.38,126.70",
-    "-23.38,127.42",
-    "-23.38,128.14",
-    "-22.66,127.42",
-    "-22.66,128.86"
-   ],
-   "n_points": 6,
-   "centroid": [
-    -23.26,
-    127.9
-   ],
-   "bbox": [
-    -24.1,
-    126.7,
-    -22.66,
-    128.86
-   ],
-   "rules": [
-    "fire_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "North Interior",
-    "South Interior"
-   ],
-   "regions": [
-    "interior_arid"
-   ],
-   "peak": {
-    "cape": 233,
-    "shear": 33,
-    "scp": 0.1,
-    "ship": 0,
-    "dcape": 1247,
-    "rain": 0.6,
-    "hail": 0,
-    "wind": 0,
-    "cat": 0,
-    "heat": 0,
-    "snow72": 0.0,
-    "rain3": 13.4
-   },
-   "window_local": "Sun 6 Dec 08:00 AWST to Mon 7 Dec 08:00 AWST",
-   "basis": "raw model run",
-   "start_date": "2026-12-06",
-   "published_cat_max": 1,
-   "published_high": [],
-   "id": "20261206-6",
-   "first_seen": "2026-12-05T20:02:47Z",
-   "told": {
-    "level": 1,
-    "n_points": 6,
-    "centroid": [
-     -23.26,
-     127.9
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
-   "prev": null,
-   "episode_id": "E-20261206-6",
-   "episode_kind": "one_off",
-   "episode_day": 1,
-   "episode_days": 1
-  },
-  {
-   "date": "2026-12-06",
-   "lead": 1,
-   "points": [
-    "-16.90,138.22",
-    "-16.90,138.94",
-    "-16.18,137.50"
-   ],
-   "n_points": 3,
-   "centroid": [
-    -16.66,
-    138.22
-   ],
-   "bbox": [
-    -16.9,
-    137.5,
-    -16.18,
-    138.94
-   ],
-   "rules": [
-    "storms_minor",
-    "wind_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "Gulf Country",
-    "Carpentaria"
-   ],
-   "regions": [
-    "tropical_north"
-   ],
-   "peak": {
-    "cape": 3981,
-    "shear": 30,
-    "scp": 2.8,
-    "ship": 0.3,
-    "dcape": 1015,
-    "rain": 3.5,
-    "hail": 0,
-    "wind": 1,
-    "cat": 3,
-    "heat": 0,
-    "snow72": 0,
-    "rain3": 10.1
-   },
-   "window_local": "Sun 6 Dec 10:00 AEST to Mon 7 Dec 10:00 AEST",
-   "basis": "published map",
-   "start_date": "2026-12-06",
-   "published_cat_max": 3,
-   "published_high": [],
-   "id": "20261206-7",
-   "first_seen": "2026-12-03T20:00:08Z",
-   "episode_id": "E-20261206-7",
-   "told": {
-    "level": 1,
-    "n_points": 3,
-    "centroid": [
-     -16.66,
-     138.22
-    ],
-    "rules": [
-     "storms_minor",
-     "wind_minor"
-    ]
-   },
-   "prev": {
-    "level": 2,
-    "n_points": 3,
-    "centroid": [
-     -16.66,
-     138.22
-    ],
-    "rules": [
-     "wind_mod",
-     "storms_minor",
-     "wind_minor"
-    ]
-   },
-   "episode_kind": "one_off",
-   "episode_day": 1,
-   "episode_days": 1
-  },
-  {
-   "date": "2026-12-06",
-   "lead": 1,
-   "points": [
-    "-34.90,140.38",
-    "-34.90,141.82",
-    "-34.18,139.66",
-    "-34.18,140.38",
-    "-34.18,142.54",
-    "-34.18,143.26",
-    "-33.46,136.06",
-    "-33.46,139.66",
-    "-33.46,140.38",
-    "-33.46,141.10",
-    "-33.46,141.82",
-    "-33.46,142.54",
-    "-33.46,143.26",
-    "-33.46,143.98",
-    "-32.74,134.62",
-    "-32.74,135.34",
-    "-32.74,136.06",
-    "-32.74,136.78",
-    "-32.74,137.50",
-    "-32.74,139.66",
-    "-32.74,140.38",
-    "-32.74,141.10",
-    "-32.74,141.82",
-    "-32.74,142.54",
-    "-32.74,143.26",
-    "-32.02,133.18",
-    "-32.02,133.90",
-    "-32.02,134.62",
-    "-32.02,135.34",
-    "-32.02,136.06",
-    "-32.02,136.78",
-    "-32.02,137.50",
-    "-32.02,138.94",
-    "-32.02,139.66",
-    "-32.02,140.38",
-    "-32.02,141.10",
-    "-32.02,141.82",
-    "-32.02,142.54",
-    "-31.30,128.14",
-    "-31.30,128.86",
-    "-31.30,131.74",
-    "-31.30,132.46",
-    "-31.30,133.18",
-    "-31.30,133.90",
-    "-31.30,134.62",
-    "-31.30,135.34",
-    "-31.30,136.06",
-    "-31.30,136.78",
-    "-31.30,137.50",
-    "-31.30,138.22",
-    "-31.30,138.94",
-    "-31.30,139.66",
-    "-31.30,140.38",
-    "-31.30,141.10",
-    "-31.30,141.82",
-    "-31.30,142.54",
-    "-30.58,125.98",
-    "-30.58,126.70",
-    "-30.58,127.42",
-    "-30.58,128.14",
-    "-30.58,128.86",
-    "-30.58,129.58",
-    "-30.58,130.30",
-    "-30.58,131.02",
-    "-30.58,131.74",
-    "-30.58,132.46",
-    "-30.58,133.18",
-    "-30.58,133.90",
-    "-30.58,134.62",
-    "-30.58,135.34",
-    "-30.58,136.06",
-    "-30.58,136.78",
-    "-30.58,137.50",
-    "-30.58,138.22",
-    "-30.58,139.66",
-    "-30.58,140.38",
-    "-30.58,141.10",
-    "-30.58,141.82",
-    "-29.86,132.46",
-    "-29.86,133.18",
-    "-29.86,133.90",
-    "-29.86,134.62",
-    "-29.86,135.34",
-    "-29.86,136.06",
-    "-29.86,136.78",
-    "-29.86,137.50",
-    "-29.86,138.22",
-    "-29.86,138.94",
-    "-29.86,140.38",
-    "-29.86,141.10",
-    "-29.14,131.02",
-    "-29.14,131.74",
-    "-29.14,132.46",
-    "-29.14,133.18",
-    "-29.14,133.90",
-    "-29.14,134.62",
-    "-29.14,135.34",
-    "-29.14,136.06",
-    "-29.14,136.78",
-    "-29.14,137.50",
-    "-29.14,138.22",
-    "-29.14,138.94",
-    "-29.14,140.38",
-    "-28.42,131.74",
-    "-28.42,132.46",
-    "-28.42,134.62",
-    "-28.42,135.34",
-    "-28.42,136.06",
-    "-28.42,136.78",
-    "-28.42,137.50",
-    "-28.42,138.22",
-    "-28.42,138.94",
-    "-28.42,139.66",
-    "-28.42,140.38",
-    "-28.42,141.10",
-    "-27.70,131.02",
-    "-27.70,132.46",
-    "-27.70,133.90",
-    "-27.70,134.62",
-    "-27.70,136.78",
-    "-27.70,137.50",
-    "-27.70,138.94",
-    "-27.70,139.66",
-    "-26.98,133.90",
-    "-26.98,136.06",
-    "-26.26,134.62",
-    "-26.26,136.06"
-   ],
-   "n_points": 127,
-   "centroid": [
-    -30.65,
-    136.67
-   ],
-   "bbox": [
-    -34.9,
-    125.98,
-    -26.26,
-    143.98
-   ],
-   "rules": [
-    "fire_mod",
-    "fire_minor"
-   ],
-   "level": 2,
-   "districts": [
-    "North West Pastoral",
-    "North East Pastoral",
-    "Lower Western",
-    "Eucla",
-    "West Coast",
-    "Upper Western"
-   ],
-   "regions": [
-    "interior_arid",
-    "murray_darling",
-    "nullarbor_goldfields",
-    "qld_inland",
-    "sa_southeast"
-   ],
-   "peak": {
-    "cape": 1604,
-    "shear": 26,
-    "scp": 0.5,
-    "ship": 0.2,
-    "dcape": 1748,
-    "rain": 4,
-    "hail": 0,
-    "wind": 1,
-    "cat": 2,
-    "heat": 0,
-    "snow72": 0.0,
-    "rain3": 10.100000000000001
-   },
-   "window_local": "Sun 6 Dec 10:30 ACDT to Mon 7 Dec 10:30 ACDT",
-   "basis": "raw model run",
-   "start_date": "2026-12-06",
-   "published_cat_max": 1,
-   "published_high": [],
-   "id": "20261206-7",
-   "first_seen": "2026-12-02T16:04:13Z",
-   "episode_id": "E-20261125-3",
-   "told": {
-    "level": 2,
-    "n_points": 127,
-    "centroid": [
-     -30.65,
-     136.67
-    ],
-    "rules": [
-     "fire_mod",
-     "fire_minor"
-    ]
-   },
-   "prev": {
-    "level": 1,
-    "n_points": 160,
-    "centroid": [
-     -30.25,
-     136.57
-    ],
-    "rules": [
-     "fire_minor",
-     "heat_minor"
-    ]
-   },
-   "episode_kind": "multi_day",
-   "episode_day": 2,
-   "episode_days": 5
-  },
-  {
-   "date": "2026-12-06",
-   "lead": 1,
-   "points": [
-    "-13.30,143.26"
-   ],
-   "n_points": 1,
-   "centroid": [
-    -13.3,
-    143.26
-   ],
-   "bbox": [
-    -13.3,
-    143.26,
-    -13.3,
-    143.26
-   ],
-   "rules": [
-    "storms_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "Peninsula"
-   ],
-   "regions": [
-    "tropical_north"
-   ],
-   "peak": {
-    "cape": 2423,
-    "shear": 25,
-    "scp": 0.1,
-    "ship": 0.2,
-    "dcape": 1009,
-    "rain": 2.8,
-    "hail": 0,
-    "wind": 1,
-    "cat": 3,
-    "heat": 0,
-    "snow72": 0,
-    "rain3": 13.399999999999999
-   },
-   "window_local": "Sun 6 Dec 10:00 AEST to Mon 7 Dec 10:00 AEST",
-   "basis": "published map",
-   "start_date": "2026-12-06",
-   "published_cat_max": 3,
-   "published_high": [],
-   "id": "20261206-8",
-   "first_seen": "2026-12-03T20:00:08Z",
-   "episode_id": "E-20261206-8",
-   "told": {
-    "level": 1,
-    "n_points": 1,
-    "centroid": [
-     -13.3,
-     143.26
-    ],
-    "rules": [
-     "storms_minor"
-    ]
-   },
-   "episode_kind": "multi_day",
-   "episode_day": 1,
-   "episode_days": 2
-  },
-  {
    "date": "2026-12-07",
-   "lead": 2,
+   "lead": 1,
    "points": [
     "-32.02,139.66",
     "-32.02,140.38",
@@ -608,21 +15,20 @@
     "-31.30,141.10",
     "-31.30,141.82",
     "-31.30,142.54",
-    "-30.58,139.66",
     "-30.58,141.82",
-    "-30.58,143.26",
-    "-29.86,140.38",
+    "-29.86,138.94",
     "-29.86,141.10",
     "-29.86,142.54",
     "-29.86,143.26",
+    "-29.14,136.78",
     "-29.14,137.50",
     "-29.14,138.22",
     "-29.14,138.94",
     "-29.14,139.66",
     "-29.14,140.38",
     "-29.14,141.10",
-    "-29.14,142.54",
     "-29.14,143.26",
+    "-28.42,136.06",
     "-28.42,136.78",
     "-28.42,137.50",
     "-28.42,138.22",
@@ -646,6 +52,8 @@
     "-27.70,141.10",
     "-27.70,142.54",
     "-27.70,143.26",
+    "-26.98,133.90",
+    "-26.98,134.62",
     "-26.98,135.34",
     "-26.98,136.06",
     "-26.98,136.78",
@@ -656,30 +64,32 @@
     "-26.98,140.38",
     "-26.98,141.10",
     "-26.98,141.82",
-    "-26.98,142.54",
     "-26.26,135.34",
     "-26.26,136.06",
     "-26.26,136.78",
     "-26.26,137.50",
     "-26.26,138.22",
+    "-26.26,138.94",
     "-26.26,139.66",
     "-26.26,140.38",
-    "-26.26,141.10",
+    "-25.54,133.90",
     "-25.54,134.62",
     "-25.54,135.34",
     "-25.54,136.06",
     "-25.54,136.78",
     "-25.54,137.50",
-    "-24.82,135.34"
+    "-24.82,133.90",
+    "-24.82,134.62",
+    "-24.82,136.06"
    ],
-   "n_points": 73,
+   "n_points": 76,
    "centroid": [
-    -28.29,
-    139.48
+    -28.09,
+    138.88
    ],
    "bbox": [
     -32.02,
-    134.62,
+    133.9,
     -24.82,
     143.98
    ],
@@ -690,10 +100,10 @@
    "districts": [
     "North East Pastoral",
     "Channel Country",
-    "Upper Western",
     "Simpson",
+    "Upper Western",
     "Lower Western",
-    "Maranoa and Warrego"
+    "North West Pastoral"
    ],
    "regions": [
     "interior_arid",
@@ -702,18 +112,18 @@
     "sa_southeast"
    ],
    "peak": {
-    "cape": 801,
-    "shear": 27,
+    "cape": 803,
+    "shear": 28,
     "scp": 0.4,
     "ship": 0.1,
-    "dcape": 1592,
-    "rain": 2.9,
+    "dcape": 1633,
+    "rain": 1.5,
     "hail": 0,
     "wind": 0,
     "cat": 0,
     "heat": 0,
     "snow72": 0.0,
-    "rain3": 6.8
+    "rain3": 1.5
    },
    "window_local": "Mon 7 Dec 10:30 ACDT to Tue 8 Dec 10:30 ACDT",
    "basis": "raw model run",
@@ -734,50 +144,38 @@
      "fire_minor"
     ]
    },
-   "prev": {
-    "level": 1,
-    "n_points": 112,
-    "centroid": [
-     -26.68,
-     138.74
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
    "episode_kind": "multi_day",
-   "episode_day": 3,
+   "episode_day": 1,
    "episode_days": 5
   },
   {
    "date": "2026-12-07",
-   "lead": 2,
+   "lead": 1,
    "points": [
-    "-24.10,138.94",
-    "-23.38,138.94",
-    "-22.66,137.50",
     "-22.66,138.22",
     "-22.66,138.94",
     "-22.66,139.66",
     "-21.94,137.50",
     "-21.94,138.22",
     "-21.94,138.94",
+    "-21.94,139.66",
     "-21.22,136.78",
     "-21.22,137.50",
     "-21.22,138.22",
     "-21.22,138.94",
-    "-20.50,136.78",
-    "-20.50,138.22"
+    "-20.50,138.22",
+    "-20.50,138.94",
+    "-19.78,137.50"
    ],
-   "n_points": 15,
+   "n_points": 14,
    "centroid": [
-    -21.99,
-    138.22
+    -21.53,
+    138.37
    ],
    "bbox": [
-    -24.1,
+    -22.66,
     136.78,
-    -20.5,
+    -19.78,
     139.66
    ],
    "rules": [
@@ -787,26 +185,25 @@
    "districts": [
     "North West",
     "Barkly",
-    "Channel Country",
-    "Simpson"
+    "Channel Country"
    ],
    "regions": [
     "interior_arid",
     "qld_inland"
    ],
    "peak": {
-    "cape": 918,
-    "shear": 25,
-    "scp": 0.1,
-    "ship": 0.1,
-    "dcape": 1324,
-    "rain": 0.1,
+    "cape": 1921,
+    "shear": 26,
+    "scp": 0.2,
+    "ship": 0.2,
+    "dcape": 1338,
+    "rain": 0,
     "hail": 0,
     "wind": 0,
     "cat": 0,
     "heat": 0,
     "snow72": 0.0,
-    "rain3": 19.8
+    "rain3": 6.3
    },
    "window_local": "Mon 7 Dec 10:00 AEST to Tue 8 Dec 10:00 AEST",
    "basis": "raw model run",
@@ -815,6 +212,7 @@
    "published_high": [],
    "id": "20261207-2",
    "first_seen": "2026-12-05T20:02:47Z",
+   "episode_id": "E-20261125-3",
    "told": {
     "level": 1,
     "n_points": 15,
@@ -826,54 +224,141 @@
      "fire_minor"
     ]
    },
+   "episode_kind": "multi_day",
+   "episode_day": 2,
+   "episode_days": 5
+  },
+  {
+   "date": "2026-12-07",
+   "lead": 1,
+   "points": [
+    "-32.02,137.50",
+    "-31.30,136.06",
+    "-31.30,136.78",
+    "-31.30,137.50",
+    "-31.30,138.22",
+    "-30.58,136.06",
+    "-30.58,136.78"
+   ],
+   "n_points": 7,
+   "centroid": [
+    -31.2,
+    136.99
+   ],
+   "bbox": [
+    -32.02,
+    136.06,
+    -30.58,
+    138.22
+   ],
+   "rules": [
+    "fire_minor"
+   ],
+   "level": 1,
+   "districts": [
+    "North West Pastoral",
+    "Flinders"
+   ],
+   "regions": [
+    "interior_arid",
+    "sa_southeast"
+   ],
+   "peak": {
+    "cape": 44,
+    "shear": 13,
+    "scp": 0,
+    "ship": 0,
+    "dcape": 905,
+    "rain": 0,
+    "hail": 0,
+    "wind": 0,
+    "cat": 0,
+    "heat": 0,
+    "snow72": 0.0,
+    "rain3": 0
+   },
+   "window_local": "Mon 7 Dec 10:30 ACDT to Tue 8 Dec 10:30 ACDT",
+   "basis": "raw model run",
+   "start_date": "2026-12-07",
+   "published_cat_max": 0,
+   "published_high": [],
+   "id": "20261207-3",
+   "first_seen": "2026-12-06T20:02:57Z",
+   "told": {
+    "level": 1,
+    "n_points": 7,
+    "centroid": [
+     -31.2,
+     136.99
+    ],
+    "rules": [
+     "fire_minor"
+    ]
+   },
    "prev": null,
    "episode_id": "E-20261125-3",
    "episode_kind": "multi_day",
-   "episode_day": 4,
+   "episode_day": 3,
    "episode_days": 5
   },
   {
    "date": "2026-12-08",
-   "lead": 3,
+   "lead": 2,
    "points": [
+    "-31.30,133.90",
+    "-31.30,134.62",
+    "-30.58,133.90",
+    "-30.58,134.62",
     "-30.58,136.06",
     "-30.58,136.78",
-    "-30.58,137.50",
     "-30.58,138.22",
+    "-29.86,133.90",
+    "-29.86,134.62",
     "-29.86,135.34",
     "-29.86,136.06",
     "-29.86,136.78",
     "-29.86,137.50",
     "-29.86,138.22",
-    "-29.86,138.94",
-    "-29.14,136.78",
+    "-29.14,134.62",
     "-29.14,137.50",
     "-29.14,138.22",
-    "-29.14,138.94",
+    "-29.14,139.66",
     "-29.14,140.38",
-    "-28.42,137.50",
-    "-28.42,138.22",
+    "-28.42,134.62",
+    "-28.42,135.34",
+    "-28.42,136.78",
     "-28.42,138.94",
     "-28.42,139.66",
     "-28.42,140.38",
+    "-27.70,135.34",
+    "-27.70,136.06",
+    "-27.70,136.78",
     "-27.70,137.50",
     "-27.70,138.22",
     "-27.70,138.94",
+    "-27.70,139.66",
+    "-26.98,135.34",
+    "-26.98,136.06",
     "-26.98,136.78",
+    "-26.98,137.50",
     "-26.98,138.22",
     "-26.98,138.94",
     "-26.98,139.66",
     "-26.98,140.38",
-    "-26.98,141.82",
-    "-26.98,142.54",
+    "-26.98,141.10",
+    "-26.26,134.62",
+    "-26.26,135.34",
     "-26.26,136.06",
     "-26.26,136.78",
     "-26.26,137.50",
     "-26.26,138.22",
+    "-26.26,138.94",
     "-26.26,139.66",
     "-26.26,140.38",
     "-26.26,141.10",
     "-26.26,142.54",
+    "-25.54,133.90",
+    "-25.54,134.62",
     "-25.54,135.34",
     "-25.54,136.06",
     "-25.54,136.78",
@@ -882,6 +367,7 @@
     "-25.54,138.94",
     "-25.54,139.66",
     "-25.54,141.82",
+    "-24.82,133.90",
     "-24.82,134.62",
     "-24.82,135.34",
     "-24.82,136.06",
@@ -889,23 +375,18 @@
     "-24.82,137.50",
     "-24.82,138.22",
     "-24.82,138.94",
-    "-24.82,139.66",
     "-24.10,136.06",
-    "-24.10,136.78",
-    "-24.10,137.50",
-    "-24.10,138.22",
-    "-24.10,138.94",
-    "-23.38,136.06"
+    "-24.10,138.22"
    ],
-   "n_points": 60,
+   "n_points": 72,
    "centroid": [
-    -26.97,
-    138.14
+    -27.34,
+    137.26
    ],
    "bbox": [
-    -30.58,
-    134.62,
-    -23.38,
+    -31.3,
+    133.9,
+    -24.1,
     142.54
    ],
    "rules": [
@@ -914,27 +395,28 @@
    "level": 1,
    "districts": [
     "North East Pastoral",
-    "Channel Country",
+    "North West Pastoral",
     "Simpson",
-    "North West Pastoral"
+    "Channel Country"
    ],
    "regions": [
     "interior_arid",
-    "qld_inland"
+    "qld_inland",
+    "sa_southeast"
    ],
    "peak": {
-    "cape": 716,
-    "shear": 18,
+    "cape": 807,
+    "shear": 19,
     "scp": 0,
-    "ship": 0,
-    "dcape": 1412,
-    "rain": 1.7,
+    "ship": 0.1,
+    "dcape": 1406,
+    "rain": 1.2,
     "hail": 0,
     "wind": 0,
     "cat": 0,
     "heat": 0,
     "snow72": 0.0,
-    "rain3": 1.7
+    "rain3": 1.2
    },
    "window_local": "Tue 8 Dec 10:30 ACDT to Wed 9 Dec 10:30 ACDT",
    "basis": "raw model run",
@@ -946,6 +428,17 @@
    "episode_id": "E-20261125-3",
    "told": {
     "level": 1,
+    "n_points": 72,
+    "centroid": [
+     -27.34,
+     137.26
+    ],
+    "rules": [
+     "fire_minor"
+    ]
+   },
+   "prev": {
+    "level": 1,
     "n_points": 42,
     "centroid": [
      -26.21,
@@ -956,199 +449,119 @@
     ]
    },
    "episode_kind": "multi_day",
-   "episode_day": 5,
+   "episode_day": 4,
    "episode_days": 5
   },
   {
    "date": "2026-12-08",
-   "lead": 3,
+   "lead": 2,
    "points": [
-    "-22.66,121.66",
-    "-22.66,123.10",
-    "-21.94,122.38",
-    "-21.94,123.10",
-    "-21.22,121.66",
-    "-21.22,122.38",
-    "-21.22,123.10",
-    "-20.50,120.94",
-    "-20.50,121.66",
-    "-20.50,122.38",
-    "-20.50,123.10",
-    "-19.78,121.66"
+    "-28.42,115.90",
+    "-27.70,115.18",
+    "-26.98,115.90",
+    "-26.26,116.62",
+    "-25.54,114.46",
+    "-25.54,115.18",
+    "-25.54,115.90",
+    "-24.82,114.46",
+    "-24.82,115.90",
+    "-24.10,114.46",
+    "-23.38,114.46",
+    "-23.38,115.18",
+    "-23.38,115.90",
+    "-22.66,114.46",
+    "-21.94,115.18"
    ],
-   "n_points": 12,
+   "n_points": 15,
    "centroid": [
-    -21.22,
-    122.26
+    -24.96,
+    115.28
    ],
    "bbox": [
-    -22.66,
-    120.94,
-    -19.78,
-    123.1
+    -28.42,
+    114.46,
+    -21.94,
+    116.62
    ],
    "rules": [
     "fire_minor"
    ],
    "level": 1,
    "districts": [
+    "Gascoyne",
     "Pilbara",
-    "North Interior",
-    "Kimberley"
+    "Central West"
    ],
    "regions": [
-    "interior_arid",
-    "pilbara_gascoyne"
+    "pilbara_gascoyne",
+    "southwest_wa"
    ],
    "peak": {
-    "cape": 4354,
-    "shear": 18,
+    "cape": 465,
+    "shear": 43,
     "scp": 0.2,
-    "ship": 0.5,
-    "dcape": 1376,
-    "rain": 0.1,
+    "ship": 0.1,
+    "dcape": 1399,
+    "rain": 0.7,
     "hail": 0,
     "wind": 0,
     "cat": 0,
     "heat": 0,
     "snow72": 0.0,
-    "rain3": 20.3
+    "rain3": 4.8
    },
    "window_local": "Tue 8 Dec 08:00 AWST to Wed 9 Dec 08:00 AWST",
    "basis": "raw model run",
    "start_date": "2026-12-08",
    "published_cat_max": 0,
    "published_high": [],
-   "id": "20261208-5",
-   "first_seen": "2026-12-05T20:02:47Z",
+   "id": "20261208-6",
+   "first_seen": "2026-12-06T20:02:57Z",
    "told": {
     "level": 1,
-    "n_points": 12,
+    "n_points": 15,
     "centroid": [
-     -21.22,
-     122.26
+     -24.96,
+     115.28
     ],
     "rules": [
      "fire_minor"
     ]
    },
    "prev": null,
-   "episode_id": "E-20261208-5",
+   "episode_id": "E-20261125-3",
    "episode_kind": "multi_day",
    "episode_day": 1,
-   "episode_days": 2
+   "episode_days": 4
   },
   {
    "date": "2026-12-08",
-   "lead": 3,
+   "lead": 2,
    "points": [
-    "-15.46,144.70",
-    "-14.74,144.70"
-   ],
-   "n_points": 2,
-   "centroid": [
-    -15.1,
-    144.7
-   ],
-   "bbox": [
-    -15.46,
-    144.7,
-    -14.74,
-    144.7
-   ],
-   "rules": [
-    "storms_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "Peninsula"
-   ],
-   "regions": [
-    "tropical_north"
-   ],
-   "peak": {
-    "cape": 3159,
-    "shear": 29,
-    "scp": 0.4,
-    "ship": 0.3,
-    "dcape": 886,
-    "rain": 4.5,
-    "hail": 0,
-    "wind": 1,
-    "cat": 3,
-    "heat": 0,
-    "snow72": 0,
-    "rain3": 7.7
-   },
-   "window_local": "Tue 8 Dec 10:00 AEST to Wed 9 Dec 10:00 AEST",
-   "basis": "published map",
-   "start_date": "2026-12-08",
-   "published_cat_max": 3,
-   "published_high": [],
-   "id": "20261208-6",
-   "first_seen": "2026-12-05T20:02:47Z",
-   "told": {
-    "level": 1,
-    "n_points": 2,
-    "centroid": [
-     -15.1,
-     144.7
-    ],
-    "rules": [
-     "storms_minor"
-    ]
-   },
-   "prev": null,
-   "episode_id": "E-20261208-6",
-   "episode_kind": "one_off",
-   "episode_day": 1,
-   "episode_days": 1
-  },
-  {
-   "date": "2026-12-08",
-   "lead": 3,
-   "points": [
-    "-31.30,149.02",
-    "-31.30,150.46",
-    "-30.58,149.02",
-    "-30.58,149.74",
-    "-29.86,149.02",
-    "-29.86,149.74",
-    "-29.86,150.46",
     "-29.14,149.02",
     "-29.14,149.74",
-    "-29.14,150.46",
-    "-28.42,149.02",
-    "-28.42,149.74",
-    "-28.42,150.46",
-    "-27.70,148.30",
-    "-27.70,149.02",
-    "-26.98,148.30"
+    "-28.42,149.02"
    ],
-   "n_points": 16,
+   "n_points": 3,
    "centroid": [
-    -29.27,
-    149.47
+    -28.9,
+    149.26
    ],
    "bbox": [
-    -31.3,
-    148.3,
-    -26.98,
-    150.46
+    -29.14,
+    149.02,
+    -28.42,
+    149.74
    ],
    "rules": [
-    "wind_sig",
-    "storms_mod_wide",
     "wind_mod",
     "storms_minor",
     "wind_minor"
    ],
-   "level": 3,
+   "level": 2,
    "districts": [
     "North West Slopes & Plains",
-    "Darling Downs and Granite Belt",
-    "Maranoa and Warrego",
-    "Central West Slopes & Plains"
+    "Darling Downs and Granite Belt"
    ],
    "regions": [
     "murray_darling",
@@ -1156,20 +569,20 @@
     "qld_inland"
    ],
    "peak": {
-    "cape": 3517,
-    "shear": 42,
-    "scp": 11.9,
-    "ship": 0.7,
-    "dcape": 936,
-    "rain": 17.7,
+    "cape": 1961,
+    "shear": 39,
+    "scp": 9.5,
+    "ship": 0.6,
+    "dcape": 960,
+    "rain": 5.3,
     "hail": 1,
-    "wind": 3,
+    "wind": 2,
     "cat": 3,
     "heat": 0,
     "snow72": 0,
-    "rain3": 28.2
+    "rain3": 7.5
    },
-   "window_local": "Tue 8 Dec 11:00 AEDT to Wed 9 Dec 11:00 AEDT",
+   "window_local": "Tue 8 Dec 10:00 AEST to Wed 9 Dec 10:00 AEST",
    "basis": "published map",
    "start_date": "2026-12-08",
    "published_cat_max": 3,
@@ -1178,6 +591,19 @@
    "first_seen": "2026-12-04T20:00:35Z",
    "episode_id": "E-20261208-7",
    "told": {
+    "level": 2,
+    "n_points": 3,
+    "centroid": [
+     -28.9,
+     149.26
+    ],
+    "rules": [
+     "wind_mod",
+     "storms_minor",
+     "wind_minor"
+    ]
+   },
+   "prev": {
     "level": 3,
     "n_points": 16,
     "centroid": [
@@ -1192,106 +618,120 @@
      "wind_minor"
     ]
    },
-   "prev": {
-    "level": 2,
-    "n_points": 10,
-    "centroid": [
-     -29.14,
-     149.6
-    ],
-    "rules": [
-     "storms_mod_wide",
-     "storms_minor"
-    ]
-   },
-   "episode_kind": "multi_day",
+   "episode_kind": "one_off",
    "episode_day": 1,
-   "episode_days": 2
+   "episode_days": 1
   },
   {
    "date": "2026-12-08",
-   "lead": 3,
+   "lead": 2,
    "points": [
-    "-14.02,143.26"
+    "-21.94,138.94",
+    "-21.22,136.78",
+    "-21.22,137.50",
+    "-21.22,138.22",
+    "-21.22,138.94",
+    "-20.50,138.22",
+    "-20.50,138.94",
+    "-19.78,138.22"
    ],
-   "n_points": 1,
+   "n_points": 8,
    "centroid": [
-    -14.02,
-    143.26
+    -20.95,
+    138.22
    ],
    "bbox": [
-    -14.02,
-    143.26,
-    -14.02,
-    143.26
+    -21.94,
+    136.78,
+    -19.78,
+    138.94
    ],
    "rules": [
-    "storms_minor"
+    "fire_minor"
    ],
    "level": 1,
    "districts": [
-    "Peninsula"
+    "North West",
+    "Barkly"
    ],
    "regions": [
-    "tropical_north"
+    "interior_arid",
+    "qld_inland"
    ],
    "peak": {
-    "cape": 3173,
-    "shear": 26,
-    "scp": 0.2,
+    "cape": 2142,
+    "shear": 22,
+    "scp": 0.1,
     "ship": 0.3,
-    "dcape": 784,
-    "rain": 4.7,
+    "dcape": 1201,
+    "rain": 0.2,
     "hail": 0,
-    "wind": 1,
-    "cat": 3,
+    "wind": 0,
+    "cat": 0,
     "heat": 0,
-    "snow72": 0,
+    "snow72": 0.0,
     "rain3": 6.3
    },
    "window_local": "Tue 8 Dec 10:00 AEST to Wed 9 Dec 10:00 AEST",
-   "basis": "published map",
+   "basis": "raw model run",
    "start_date": "2026-12-08",
-   "published_cat_max": 3,
+   "published_cat_max": 0,
    "published_high": [],
    "id": "20261208-7",
-   "first_seen": "2026-12-05T20:02:47Z",
+   "first_seen": "2026-12-06T20:02:57Z",
    "told": {
     "level": 1,
-    "n_points": 1,
+    "n_points": 8,
     "centroid": [
-     -14.02,
-     143.26
+     -20.95,
+     138.22
     ],
     "rules": [
-     "storms_minor"
+     "fire_minor"
     ]
    },
    "prev": null,
-   "episode_id": "E-20261206-8",
+   "episode_id": "E-20261125-3",
    "episode_kind": "multi_day",
-   "episode_day": 2,
-   "episode_days": 2
+   "episode_day": 5,
+   "episode_days": 5
   },
   {
    "date": "2026-12-09",
-   "lead": 4,
+   "lead": 3,
    "points": [
+    "-31.30,138.22",
+    "-31.30,143.26",
+    "-30.58,137.50",
+    "-30.58,138.22",
+    "-30.58,142.54",
+    "-30.58,143.26",
     "-30.58,143.98",
     "-30.58,144.70",
+    "-29.86,136.06",
+    "-29.86,136.78",
+    "-29.86,137.50",
     "-29.86,138.22",
     "-29.86,138.94",
+    "-29.86,140.38",
+    "-29.86,141.10",
     "-29.86,142.54",
     "-29.86,143.26",
-    "-29.86,145.42",
-    "-29.86,146.14",
-    "-29.86,146.86",
+    "-29.14,134.62",
+    "-29.14,135.34",
+    "-29.14,136.06",
+    "-29.14,136.78",
+    "-29.14,137.50",
     "-29.14,138.22",
     "-29.14,138.94",
     "-29.14,140.38",
     "-29.14,141.10",
+    "-29.14,142.54",
     "-29.14,143.26",
-    "-29.14,146.14",
+    "-28.42,134.62",
+    "-28.42,135.34",
+    "-28.42,136.06",
+    "-28.42,136.78",
     "-28.42,137.50",
     "-28.42,138.22",
     "-28.42,138.94",
@@ -1302,7 +742,9 @@
     "-28.42,142.54",
     "-28.42,143.26",
     "-28.42,143.98",
-    "-28.42,144.70",
+    "-27.70,133.90",
+    "-27.70,134.62",
+    "-27.70,135.34",
     "-27.70,136.06",
     "-27.70,136.78",
     "-27.70,137.50",
@@ -1313,7 +755,8 @@
     "-27.70,141.10",
     "-27.70,142.54",
     "-27.70,143.26",
-    "-27.70,143.98",
+    "-26.98,133.18",
+    "-26.98,133.90",
     "-26.98,135.34",
     "-26.98,136.06",
     "-26.98,136.78",
@@ -1327,6 +770,8 @@
     "-26.98,142.54",
     "-26.98,143.26",
     "-26.98,143.98",
+    "-26.26,132.46",
+    "-26.26,133.18",
     "-26.26,134.62",
     "-26.26,135.34",
     "-26.26,136.06",
@@ -1338,7 +783,6 @@
     "-26.26,140.38",
     "-26.26,141.10",
     "-26.26,142.54",
-    "-26.26,143.26",
     "-25.54,134.62",
     "-25.54,135.34",
     "-25.54,136.06",
@@ -1347,9 +791,7 @@
     "-25.54,138.22",
     "-25.54,138.94",
     "-25.54,139.66",
-    "-25.54,141.10",
     "-25.54,141.82",
-    "-25.54,143.26",
     "-24.82,135.34",
     "-24.82,136.06",
     "-24.82,136.78",
@@ -1359,7 +801,6 @@
     "-24.82,139.66",
     "-24.82,140.38",
     "-24.82,141.82",
-    "-24.82,142.54",
     "-24.10,136.06",
     "-24.10,136.78",
     "-24.10,137.50",
@@ -1370,49 +811,55 @@
     "-23.38,137.50",
     "-23.38,138.22",
     "-23.38,138.94",
+    "-22.66,135.34",
+    "-22.66,136.06",
+    "-22.66,136.78",
+    "-22.66,137.50",
     "-22.66,138.22",
     "-22.66,138.94",
     "-22.66,139.66",
+    "-21.94,134.62",
     "-21.94,137.50"
    ],
-   "n_points": 97,
+   "n_points": 120,
    "centroid": [
-    -26.65,
-    139.67
+    -26.94,
+    138.52
    ],
    "bbox": [
-    -30.58,
-    134.62,
+    -31.3,
+    132.46,
     -21.94,
-    146.86
+    144.7
    ],
    "rules": [
     "fire_minor"
    ],
    "level": 1,
    "districts": [
-    "Channel Country",
     "North East Pastoral",
+    "Channel Country",
     "Simpson",
+    "North West Pastoral",
     "Upper Western",
-    "Maranoa and Warrego",
     "Barkly"
    ],
    "regions": [
     "interior_arid",
     "murray_darling",
-    "qld_inland"
+    "qld_inland",
+    "sa_southeast"
    ],
    "peak": {
-    "cape": 1388,
-    "shear": 26,
-    "scp": 0.5,
-    "ship": 0.2,
-    "dcape": 1444,
+    "cape": 1231,
+    "shear": 14,
+    "scp": 0.1,
+    "ship": 0.1,
+    "dcape": 1424,
     "rain": 0.5,
     "hail": 0,
     "wind": 0,
-    "cat": 1,
+    "cat": 0,
     "heat": 0,
     "snow72": 0.0,
     "rain3": 0.5
@@ -1436,47 +883,37 @@
      "fire_minor"
     ]
    },
-   "prev": {
-    "level": 1,
-    "n_points": 60,
-    "centroid": [
-     -27.22,
-     140.93
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
    "episode_kind": "multi_day",
    "episode_day": 6,
    "episode_days": 5
   },
   {
    "date": "2026-12-09",
-   "lead": 4,
+   "lead": 3,
    "points": [
-    "-24.82,114.46",
-    "-24.82,115.18",
+    "-26.26,115.90",
+    "-26.26,117.34",
+    "-25.54,115.18",
+    "-25.54,116.62",
     "-24.82,115.90",
-    "-24.10,114.46",
     "-24.10,115.18",
     "-24.10,115.90",
     "-23.38,114.46",
-    "-23.38,115.18",
     "-22.66,114.46",
     "-22.66,115.18",
-    "-21.94,115.18"
+    "-21.94,115.18",
+    "-21.94,115.90"
    ],
-   "n_points": 11,
+   "n_points": 12,
    "centroid": [
-    -23.71,
-    115.05
+    -24.1,
+    115.6
    ],
    "bbox": [
-    -24.82,
+    -26.26,
     114.46,
     -21.94,
-    115.9
+    117.34
    ],
    "rules": [
     "fire_minor"
@@ -1490,18 +927,18 @@
     "pilbara_gascoyne"
    ],
    "peak": {
-    "cape": 991,
-    "shear": 30,
-    "scp": 0.1,
-    "ship": 0.1,
-    "dcape": 1528,
-    "rain": 0.2,
+    "cape": 1269,
+    "shear": 29,
+    "scp": 0.5,
+    "ship": 0.2,
+    "dcape": 1518,
+    "rain": 1.9,
     "hail": 0,
     "wind": 0,
-    "cat": 0,
+    "cat": 1,
     "heat": 0,
     "snow72": 0.0,
-    "rain3": 0.2
+    "rain3": 1.9
    },
    "window_local": "Wed 9 Dec 08:00 AWST to Thu 10 Dec 08:00 AWST",
    "basis": "raw model run",
@@ -1522,248 +959,32 @@
      "fire_minor"
     ]
    },
-   "prev": {
-    "level": 1,
-    "n_points": 18,
-    "centroid": [
-     -25.18,
-     115.74
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
    "episode_kind": "multi_day",
-   "episode_day": 1,
-   "episode_days": 2
+   "episode_day": 2,
+   "episode_days": 4
   },
   {
    "date": "2026-12-09",
-   "lead": 4,
+   "lead": 3,
    "points": [
-    "-31.30,151.18"
+    "-25.54,145.42"
    ],
    "n_points": 1,
    "centroid": [
-    -31.3,
-    151.18
-   ],
-   "bbox": [
-    -31.3,
-    151.18,
-    -31.3,
-    151.18
-   ],
-   "rules": [
-    "storms_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "North West Slopes & Plains"
-   ],
-   "regions": [
-    "nsw_qld_coast"
-   ],
-   "peak": {
-    "cape": 2558,
-    "shear": 34,
-    "scp": 6.9,
-    "ship": 0.6,
-    "dcape": 912,
-    "rain": 2.2,
-    "hail": 1,
-    "wind": 3,
-    "cat": 3,
-    "heat": 0,
-    "snow72": 0,
-    "rain3": 2.2
-   },
-   "window_local": "Wed 9 Dec 11:00 AEDT to Thu 10 Dec 11:00 AEDT",
-   "basis": "published map",
-   "start_date": "2026-12-09",
-   "published_cat_max": 3,
-   "published_high": [],
-   "id": "20261209-3",
-   "first_seen": "2026-12-05T20:02:47Z",
-   "told": {
-    "level": 1,
-    "n_points": 1,
-    "centroid": [
-     -31.3,
-     151.18
-    ],
-    "rules": [
-     "storms_minor"
-    ]
-   },
-   "prev": null,
-   "episode_id": "E-20261209-3",
-   "episode_kind": "one_off",
-   "episode_day": 1,
-   "episode_days": 1
-  },
-  {
-   "date": "2026-12-09",
-   "lead": 4,
-   "points": [
-    "-29.86,151.18",
-    "-29.14,150.46",
-    "-29.14,151.18"
-   ],
-   "n_points": 3,
-   "centroid": [
-    -29.38,
-    150.94
-   ],
-   "bbox": [
-    -29.86,
-    150.46,
-    -29.14,
-    151.18
-   ],
-   "rules": [
-    "storms_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "North West Slopes & Plains",
-    "Northern Tablelands"
-   ],
-   "regions": [
-    "nsw_qld_coast"
-   ],
-   "peak": {
-    "cape": 3176,
-    "shear": 29,
-    "scp": 6.7,
-    "ship": 0.7,
-    "dcape": 899,
-    "rain": 6,
-    "hail": 1,
-    "wind": 3,
-    "cat": 3,
-    "heat": 0,
-    "snow72": 0,
-    "rain3": 6
-   },
-   "window_local": "Wed 9 Dec 11:00 AEDT to Thu 10 Dec 11:00 AEDT",
-   "basis": "published map",
-   "start_date": "2026-12-09",
-   "published_cat_max": 3,
-   "published_high": [],
-   "id": "20261209-4",
-   "first_seen": "2026-12-05T20:02:47Z",
-   "told": {
-    "level": 1,
-    "n_points": 3,
-    "centroid": [
-     -29.38,
-     150.94
-    ],
-    "rules": [
-     "storms_minor"
-    ]
-   },
-   "prev": null,
-   "episode_id": "E-20261208-7",
-   "episode_kind": "multi_day",
-   "episode_day": 2,
-   "episode_days": 2
-  },
-  {
-   "date": "2026-12-09",
-   "lead": 4,
-   "points": [
-    "-27.70,115.90",
-    "-27.70,116.62",
-    "-26.98,115.90",
-    "-26.98,117.34",
-    "-26.26,115.18",
-    "-26.26,116.62",
-    "-26.26,117.34",
-    "-26.26,118.06",
-    "-25.54,118.06"
-   ],
-   "n_points": 9,
-   "centroid": [
-    -26.66,
-    116.78
-   ],
-   "bbox": [
-    -27.7,
-    115.18,
     -25.54,
-    118.06
-   ],
-   "rules": [
-    "fire_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "Gascoyne"
-   ],
-   "regions": [
-    "pilbara_gascoyne"
-   ],
-   "peak": {
-    "cape": 1879,
-    "shear": 30,
-    "scp": 0.3,
-    "ship": 0.5,
-    "dcape": 1261,
-    "rain": 7.8,
-    "hail": 1,
-    "wind": 1,
-    "cat": 2,
-    "heat": 0,
-    "snow72": 0.0,
-    "rain3": 7.8
-   },
-   "window_local": "Wed 9 Dec 08:00 AWST to Thu 10 Dec 08:00 AWST",
-   "basis": "raw model run",
-   "start_date": "2026-12-09",
-   "published_cat_max": 0,
-   "published_high": [],
-   "id": "20261209-5",
-   "first_seen": "2026-12-05T20:02:47Z",
-   "told": {
-    "level": 1,
-    "n_points": 9,
-    "centroid": [
-     -26.66,
-     116.78
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
-   "prev": null,
-   "episode_id": "E-20261125-3",
-   "episode_kind": "multi_day",
-   "episode_day": 2,
-   "episode_days": 2
-  },
-  {
-   "date": "2026-12-09",
-   "lead": 4,
-   "points": [
-    "-27.70,148.30"
-   ],
-   "n_points": 1,
-   "centroid": [
-    -27.7,
-    148.3
+    145.42
    ],
    "bbox": [
-    -27.7,
-    148.3,
-    -27.7,
-    148.3
+    -25.54,
+    145.42,
+    -25.54,
+    145.42
    ],
    "rules": [
+    "wind_mod",
     "storms_minor"
    ],
-   "level": 1,
+   "level": 2,
    "districts": [
     "Maranoa and Warrego"
    ],
@@ -1771,294 +992,70 @@
     "qld_inland"
    ],
    "peak": {
-    "cape": 3062,
-    "shear": 27,
-    "scp": 3,
+    "cape": 3058,
+    "shear": 26,
+    "scp": 3.2,
     "ship": 0.6,
-    "dcape": 880,
-    "rain": 5.5,
+    "dcape": 829,
+    "rain": 10.2,
     "hail": 1,
     "wind": 2,
     "cat": 3,
     "heat": 0,
     "snow72": 0,
-    "rain3": 5.5
+    "rain3": 15.5
    },
    "window_local": "Wed 9 Dec 10:00 AEST to Thu 10 Dec 10:00 AEST",
    "basis": "published map",
    "start_date": "2026-12-09",
    "published_cat_max": 3,
    "published_high": [],
-   "id": "20261209-6",
-   "first_seen": "2026-12-05T20:02:47Z",
+   "id": "20261209-9",
+   "first_seen": "2026-12-06T20:02:57Z",
    "told": {
-    "level": 1,
+    "level": 2,
     "n_points": 1,
     "centroid": [
-     -27.7,
-     148.3
+     -25.54,
+     145.42
     ],
     "rules": [
+     "wind_mod",
      "storms_minor"
     ]
    },
    "prev": null,
-   "episode_id": "E-20261208-7",
-   "episode_kind": "multi_day",
-   "episode_day": 3,
-   "episode_days": 2
-  },
-  {
-   "date": "2026-12-09",
-   "lead": 4,
-   "points": [
-    "-24.82,146.14"
-   ],
-   "n_points": 1,
-   "centroid": [
-    -24.82,
-    146.14
-   ],
-   "bbox": [
-    -24.82,
-    146.14,
-    -24.82,
-    146.14
-   ],
-   "rules": [
-    "storms_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "Central West"
-   ],
-   "regions": [
-    "tropical_qld_coast"
-   ],
-   "peak": {
-    "cape": 3152,
-    "shear": 32,
-    "scp": 4,
-    "ship": 0.7,
-    "dcape": 715,
-    "rain": 7.8,
-    "hail": 1,
-    "wind": 1,
-    "cat": 3,
-    "heat": 0,
-    "snow72": 0,
-    "rain3": 10.2
-   },
-   "window_local": "Wed 9 Dec 10:00 AEST to Thu 10 Dec 10:00 AEST",
-   "basis": "published map",
-   "start_date": "2026-12-09",
-   "published_cat_max": 3,
-   "published_high": [],
-   "id": "20261209-7",
-   "first_seen": "2026-12-05T20:02:47Z",
-   "told": {
-    "level": 1,
-    "n_points": 1,
-    "centroid": [
-     -24.82,
-     146.14
-    ],
-    "rules": [
-     "storms_minor"
-    ]
-   },
-   "prev": null,
-   "episode_id": "E-20261209-7",
-   "episode_kind": "one_off",
-   "episode_day": 1,
-   "episode_days": 1
-  },
-  {
-   "date": "2026-12-09",
-   "lead": 4,
-   "points": [
-    "-21.94,119.50",
-    "-21.94,120.22",
-    "-21.94,121.66",
-    "-21.22,118.78",
-    "-21.22,120.22",
-    "-21.22,121.66",
-    "-20.50,118.78",
-    "-20.50,119.50",
-    "-20.50,120.22",
-    "-20.50,120.94"
-   ],
-   "n_points": 10,
-   "centroid": [
-    -21.15,
-    120.15
-   ],
-   "bbox": [
-    -21.94,
-    118.78,
-    -20.5,
-    121.66
-   ],
-   "rules": [
-    "fire_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "Pilbara"
-   ],
-   "regions": [
-    "interior_arid",
-    "pilbara_gascoyne"
-   ],
-   "peak": {
-    "cape": 4456,
-    "shear": 20,
-    "scp": 0.1,
-    "ship": 0.4,
-    "dcape": 1328,
-    "rain": 0.9,
-    "hail": 0,
-    "wind": 0,
-    "cat": 0,
-    "heat": 0,
-    "snow72": 0.0,
-    "rain3": 24.4
-   },
-   "window_local": "Wed 9 Dec 08:00 AWST to Thu 10 Dec 08:00 AWST",
-   "basis": "raw model run",
-   "start_date": "2026-12-09",
-   "published_cat_max": 0,
-   "published_high": [],
-   "id": "20261209-8",
-   "first_seen": "2026-12-05T20:02:47Z",
-   "told": {
-    "level": 1,
-    "n_points": 10,
-    "centroid": [
-     -21.15,
-     120.15
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
-   "prev": null,
-   "episode_id": "E-20261208-5",
-   "episode_kind": "multi_day",
-   "episode_day": 2,
-   "episode_days": 2
-  },
-  {
-   "date": "2026-12-10",
-   "lead": 5,
-   "points": [
-    "-32.02,120.22",
-    "-32.02,120.94",
-    "-32.02,121.66",
-    "-31.30,120.22",
-    "-31.30,121.66",
-    "-30.58,120.22",
-    "-29.86,119.50",
-    "-29.86,120.22",
-    "-29.86,120.94",
-    "-29.14,118.78",
-    "-29.14,119.50",
-    "-29.14,120.22",
-    "-29.14,120.94",
-    "-28.42,119.50",
-    "-28.42,120.22"
-   ],
-   "n_points": 15,
-   "centroid": [
-    -30.15,
-    120.32
-   ],
-   "bbox": [
-    -32.02,
-    118.78,
-    -28.42,
-    121.66
-   ],
-   "rules": [
-    "fire_minor"
-   ],
-   "level": 1,
-   "districts": [
-    "Goldfields",
-    "Gascoyne"
-   ],
-   "regions": [
-    "nullarbor_goldfields",
-    "southwest_wa"
-   ],
-   "peak": {
-    "cape": 3355,
-    "shear": 48,
-    "scp": 3.9,
-    "ship": 1.2,
-    "dcape": 1336,
-    "rain": 8.5,
-    "hail": 1,
-    "wind": 1,
-    "cat": 2,
-    "heat": 0,
-    "snow72": 0.0,
-    "rain3": 8.5
-   },
-   "window_local": "Thu 10 Dec 08:00 AWST to Fri 11 Dec 08:00 AWST",
-   "basis": "raw model run",
-   "start_date": "2026-12-10",
-   "published_cat_max": 0,
-   "published_high": [],
-   "id": "20261210-1",
-   "first_seen": "2026-12-05T20:02:47Z",
-   "told": {
-    "level": 1,
-    "n_points": 15,
-    "centroid": [
-     -30.15,
-     120.32
-    ],
-    "rules": [
-     "fire_minor"
-    ]
-   },
-   "prev": null,
-   "episode_id": "E-20261210-1",
+   "episode_id": "E-20261209-9",
    "episode_kind": "one_off",
    "episode_day": 1,
    "episode_days": 1
   },
   {
    "date": "2026-12-10",
-   "lead": 5,
+   "lead": 4,
    "points": [
-    "-27.70,118.06",
+    "-27.70,115.90",
     "-26.98,116.62",
-    "-26.98,117.34",
+    "-26.98,118.06",
     "-26.26,115.90",
     "-26.26,116.62",
     "-26.26,117.34",
-    "-26.26,118.06",
     "-26.26,118.78",
     "-25.54,115.90",
     "-25.54,116.62",
-    "-25.54,117.34",
-    "-25.54,118.06",
     "-24.82,115.90",
     "-24.82,116.62",
-    "-24.10,115.18",
     "-24.10,115.90",
     "-23.38,115.90"
    ],
-   "n_points": 17,
+   "n_points": 13,
    "centroid": [
-    -25.67,
-    116.83
+    -25.76,
+    116.62
    ],
    "bbox": [
     -27.7,
-    115.18,
+    115.9,
     -23.38,
     118.78
    ],
@@ -2074,18 +1071,18 @@
     "pilbara_gascoyne"
    ],
    "peak": {
-    "cape": 1899,
-    "shear": 27,
-    "scp": 1.6,
-    "ship": 0.4,
-    "dcape": 1445,
-    "rain": 7.6,
+    "cape": 2274,
+    "shear": 28,
+    "scp": 2.4,
+    "ship": 0.3,
+    "dcape": 1393,
+    "rain": 0.2,
     "hail": 0,
-    "wind": 1,
-    "cat": 2,
+    "wind": 0,
+    "cat": 0,
     "heat": 0,
     "snow72": 0.0,
-    "rain3": 7.6
+    "rain3": 0.2
    },
    "window_local": "Thu 10 Dec 08:00 AWST to Fri 11 Dec 08:00 AWST",
    "basis": "raw model run",
@@ -2094,6 +1091,7 @@
    "published_high": [],
    "id": "20261210-2",
    "first_seen": "2026-12-05T20:02:47Z",
+   "episode_id": "E-20261125-3",
    "told": {
     "level": 1,
     "n_points": 17,
@@ -2105,62 +1103,78 @@
      "fire_minor"
     ]
    },
-   "prev": null,
-   "episode_id": "E-20261125-3",
    "episode_kind": "multi_day",
    "episode_day": 3,
-   "episode_days": 2
+   "episode_days": 4
   },
   {
    "date": "2026-12-10",
-   "lead": 5,
+   "lead": 4,
    "points": [
+    "-27.70,141.10",
+    "-27.70,142.54",
+    "-26.98,137.50",
+    "-26.98,138.22",
+    "-26.98,139.66",
     "-26.98,140.38",
+    "-26.98,141.10",
+    "-26.98,141.82",
+    "-26.98,142.54",
+    "-26.98,143.26",
+    "-26.26,136.06",
+    "-26.26,136.78",
     "-26.26,137.50",
     "-26.26,138.22",
+    "-26.26,138.94",
     "-26.26,139.66",
     "-26.26,140.38",
     "-26.26,141.10",
     "-26.26,142.54",
+    "-26.26,143.26",
+    "-25.54,136.78",
+    "-25.54,137.50",
     "-25.54,138.22",
     "-25.54,138.94",
     "-25.54,139.66",
-    "-25.54,141.10",
     "-25.54,141.82",
     "-25.54,143.26",
+    "-24.82,137.50",
     "-24.82,138.22",
     "-24.82,138.94",
     "-24.82,139.66",
     "-24.82,140.38",
     "-24.82,141.82",
     "-24.82,142.54",
+    "-24.10,137.50",
     "-24.10,138.22",
     "-24.10,138.94",
-    "-24.10,141.10",
-    "-24.10,141.82",
+    "-24.10,139.66",
     "-24.10,142.54",
-    "-24.10,143.26",
+    "-23.38,137.50",
     "-23.38,138.22",
     "-23.38,138.94",
-    "-23.38,141.10",
     "-23.38,141.82",
-    "-23.38,142.54",
-    "-23.38,143.26",
+    "-22.66,136.78",
     "-22.66,137.50",
     "-22.66,138.22",
     "-22.66,138.94",
     "-22.66,139.66",
-    "-22.66,141.82",
-    "-21.94,138.22"
+    "-22.66,140.38",
+    "-21.94,136.06",
+    "-21.94,136.78",
+    "-21.94,137.50",
+    "-21.94,138.22",
+    "-21.94,138.94",
+    "-21.94,139.66"
    ],
-   "n_points": 37,
+   "n_points": 55,
    "centroid": [
-    -24.51,
-    140.28
+    -24.87,
+    139.45
    ],
    "bbox": [
-    -26.98,
-    137.5,
+    -27.7,
+    136.06,
     -21.94,
     143.26
    ],
@@ -2170,22 +1184,23 @@
    "level": 1,
    "districts": [
     "Channel Country",
-    "Central West",
     "North East Pastoral",
+    "Simpson",
     "North West",
-    "Simpson"
+    "Barkly",
+    "Central West"
    ],
    "regions": [
     "interior_arid",
     "qld_inland"
    ],
    "peak": {
-    "cape": 1602,
-    "shear": 34,
-    "scp": 0.4,
+    "cape": 1447,
+    "shear": 31,
+    "scp": 0.8,
     "ship": 0.2,
-    "dcape": 1483,
-    "rain": 0.2,
+    "dcape": 1593,
+    "rain": 0,
     "hail": 0,
     "wind": 0,
     "cat": 0,
@@ -2200,6 +1215,7 @@
    "published_high": [],
    "id": "20261210-3",
    "first_seen": "2026-12-05T20:02:47Z",
+   "episode_id": "E-20261125-3",
    "told": {
     "level": 1,
     "n_points": 37,
@@ -2211,11 +1227,744 @@
      "fire_minor"
     ]
    },
-   "prev": null,
-   "episode_id": "E-20261125-3",
    "episode_kind": "multi_day",
    "episode_day": 7,
    "episode_days": 5
+  },
+  {
+   "date": "2026-12-10",
+   "lead": 4,
+   "points": [
+    "-25.54,151.18"
+   ],
+   "n_points": 1,
+   "centroid": [
+    -25.54,
+    151.18
+   ],
+   "bbox": [
+    -25.54,
+    151.18,
+    -25.54,
+    151.18
+   ],
+   "rules": [
+    "storms_minor"
+   ],
+   "level": 1,
+   "districts": [
+    "Wide Bay and Burnett"
+   ],
+   "regions": [
+    "qld_inland"
+   ],
+   "peak": {
+    "cape": 3020,
+    "shear": 27,
+    "scp": 3.7,
+    "ship": 0.5,
+    "dcape": 626,
+    "rain": 5.5,
+    "hail": 1,
+    "wind": 1,
+    "cat": 3,
+    "heat": 0,
+    "snow72": 0,
+    "rain3": 18.0
+   },
+   "window_local": "Thu 10 Dec 10:00 AEST to Fri 11 Dec 10:00 AEST",
+   "basis": "published map",
+   "start_date": "2026-12-10",
+   "published_cat_max": 3,
+   "published_high": [],
+   "id": "20261210-4",
+   "first_seen": "2026-12-06T20:02:57Z",
+   "told": {
+    "level": 1,
+    "n_points": 1,
+    "centroid": [
+     -25.54,
+     151.18
+    ],
+    "rules": [
+     "storms_minor"
+    ]
+   },
+   "prev": null,
+   "episode_id": "E-20261210-4",
+   "episode_kind": "one_off",
+   "episode_day": 1,
+   "episode_days": 1
+  },
+  {
+   "date": "2026-12-10",
+   "lead": 4,
+   "points": [
+    "-12.58,134.62",
+    "-12.58,135.34"
+   ],
+   "n_points": 2,
+   "centroid": [
+    -12.58,
+    134.98
+   ],
+   "bbox": [
+    -12.58,
+    134.62,
+    -12.58,
+    135.34
+   ],
+   "rules": [
+    "storms_minor"
+   ],
+   "level": 1,
+   "districts": [
+    "Arnhem"
+   ],
+   "regions": [
+    "tropical_north"
+   ],
+   "peak": {
+    "cape": 4317,
+    "shear": 28,
+    "scp": 2.4,
+    "ship": 0.3,
+    "dcape": 1010,
+    "rain": 4.3,
+    "hail": 0,
+    "wind": 1,
+    "cat": 3,
+    "heat": 0,
+    "snow72": 0,
+    "rain3": 9.0
+   },
+   "window_local": "Thu 10 Dec 09:30 ACST to Fri 11 Dec 09:30 ACST",
+   "basis": "published map",
+   "start_date": "2026-12-10",
+   "published_cat_max": 3,
+   "published_high": [],
+   "id": "20261210-5",
+   "first_seen": "2026-12-06T20:02:57Z",
+   "told": {
+    "level": 1,
+    "n_points": 2,
+    "centroid": [
+     -12.58,
+     134.98
+    ],
+    "rules": [
+     "storms_minor"
+    ]
+   },
+   "prev": null,
+   "episode_id": "E-20261210-5",
+   "episode_kind": "one_off",
+   "episode_day": 1,
+   "episode_days": 1
+  },
+  {
+   "date": "2026-12-11",
+   "lead": 5,
+   "points": [
+    "-32.02,125.26",
+    "-32.02,125.98",
+    "-32.02,126.70",
+    "-31.30,124.54",
+    "-31.30,125.26",
+    "-31.30,125.98",
+    "-31.30,126.70",
+    "-31.30,127.42",
+    "-30.58,123.82",
+    "-30.58,124.54",
+    "-30.58,125.26",
+    "-30.58,125.98",
+    "-30.58,126.70",
+    "-30.58,127.42",
+    "-29.86,123.82",
+    "-29.86,124.54",
+    "-29.86,125.26",
+    "-29.86,128.14",
+    "-29.14,123.10",
+    "-29.14,125.26",
+    "-28.42,123.10",
+    "-28.42,123.82",
+    "-28.42,125.26",
+    "-28.42,125.98",
+    "-27.70,123.10",
+    "-26.98,121.66",
+    "-26.98,122.38"
+   ],
+   "n_points": 27,
+   "centroid": [
+    -29.97,
+    125.07
+   ],
+   "bbox": [
+    -32.02,
+    121.66,
+    -26.98,
+    128.14
+   ],
+   "rules": [
+    "fire_minor"
+   ],
+   "level": 1,
+   "districts": [
+    "Eucla",
+    "Goldfields",
+    "South Interior"
+   ],
+   "regions": [
+    "interior_arid",
+    "nullarbor_goldfields"
+   ],
+   "peak": {
+    "cape": 1102,
+    "shear": 29,
+    "scp": 0.2,
+    "ship": 0.1,
+    "dcape": 1482,
+    "rain": 1.5,
+    "hail": 0,
+    "wind": 0,
+    "cat": 0,
+    "heat": 0,
+    "snow72": 0.0,
+    "rain3": 7.2
+   },
+   "window_local": "Fri 11 Dec 08:00 AWST to Sat 12 Dec 08:00 AWST",
+   "basis": "raw model run",
+   "start_date": "2026-12-11",
+   "published_cat_max": 0,
+   "published_high": [],
+   "id": "20261211-1",
+   "first_seen": "2026-12-06T20:02:57Z",
+   "told": {
+    "level": 1,
+    "n_points": 27,
+    "centroid": [
+     -29.97,
+     125.07
+    ],
+    "rules": [
+     "fire_minor"
+    ]
+   },
+   "prev": null,
+   "episode_id": "E-20261211-1",
+   "episode_kind": "one_off",
+   "episode_day": 1,
+   "episode_days": 1
+  },
+  {
+   "date": "2026-12-11",
+   "lead": 5,
+   "points": [
+    "-29.14,131.02",
+    "-29.14,132.46",
+    "-29.14,133.18",
+    "-29.14,134.62",
+    "-28.42,128.86",
+    "-28.42,129.58",
+    "-28.42,130.30",
+    "-28.42,131.74",
+    "-28.42,132.46",
+    "-28.42,134.62",
+    "-27.70,128.86",
+    "-27.70,131.02",
+    "-27.70,131.74",
+    "-27.70,132.46",
+    "-27.70,133.18",
+    "-27.70,133.90",
+    "-27.70,134.62",
+    "-27.70,141.10",
+    "-26.98,127.42",
+    "-26.98,128.14",
+    "-26.98,128.86",
+    "-26.98,131.02",
+    "-26.98,132.46",
+    "-26.98,133.18",
+    "-26.98,133.90",
+    "-26.98,134.62",
+    "-26.98,135.34",
+    "-26.98,136.06",
+    "-26.98,136.78",
+    "-26.98,141.10",
+    "-26.98,141.82",
+    "-26.98,142.54",
+    "-26.26,127.42",
+    "-26.26,132.46",
+    "-26.26,133.18",
+    "-26.26,133.90",
+    "-26.26,134.62",
+    "-26.26,135.34",
+    "-26.26,136.06",
+    "-26.26,136.78",
+    "-26.26,137.50",
+    "-26.26,138.22",
+    "-26.26,139.66",
+    "-26.26,140.38",
+    "-26.26,141.10",
+    "-26.26,142.54",
+    "-25.54,133.18",
+    "-25.54,133.90",
+    "-25.54,134.62",
+    "-25.54,135.34",
+    "-25.54,136.06",
+    "-25.54,136.78",
+    "-25.54,137.50",
+    "-25.54,138.22",
+    "-25.54,138.94",
+    "-25.54,139.66",
+    "-25.54,141.82",
+    "-24.82,134.62",
+    "-24.82,135.34",
+    "-24.82,136.06",
+    "-24.82,136.78",
+    "-24.82,137.50",
+    "-24.82,138.22",
+    "-24.82,138.94",
+    "-24.82,139.66",
+    "-24.82,140.38",
+    "-24.82,141.82",
+    "-24.10,135.34",
+    "-24.10,136.06",
+    "-24.10,136.78",
+    "-24.10,138.22",
+    "-24.10,138.94",
+    "-24.10,139.66",
+    "-24.10,141.82",
+    "-24.10,142.54",
+    "-24.10,143.26",
+    "-23.38,136.06",
+    "-23.38,136.78",
+    "-23.38,137.50",
+    "-23.38,138.22",
+    "-23.38,138.94",
+    "-23.38,141.10",
+    "-23.38,141.82",
+    "-23.38,142.54",
+    "-23.38,143.26",
+    "-22.66,137.50",
+    "-22.66,138.22",
+    "-22.66,138.94",
+    "-22.66,139.66",
+    "-22.66,140.38",
+    "-22.66,141.82",
+    "-22.66,142.54",
+    "-21.94,138.22",
+    "-21.94,139.66",
+    "-21.94,141.10",
+    "-21.94,141.82",
+    "-21.94,142.54",
+    "-21.22,141.10"
+   ],
+   "n_points": 98,
+   "centroid": [
+    -25.51,
+    136.69
+   ],
+   "bbox": [
+    -29.14,
+    127.42,
+    -21.22,
+    143.26
+   ],
+   "rules": [
+    "fire_minor"
+   ],
+   "level": 1,
+   "districts": [
+    "North West Pastoral",
+    "Channel Country",
+    "Simpson",
+    "North East Pastoral",
+    "North West",
+    "Central West"
+   ],
+   "regions": [
+    "interior_arid",
+    "qld_inland"
+   ],
+   "peak": {
+    "cape": 1728,
+    "shear": 30,
+    "scp": 1.3,
+    "ship": 0.2,
+    "dcape": 1747,
+    "rain": 1.2,
+    "hail": 0,
+    "wind": 0,
+    "cat": 0,
+    "heat": 0,
+    "snow72": 0.0,
+    "rain3": 8.3
+   },
+   "window_local": "Fri 11 Dec 09:30 ACST to Sat 12 Dec 09:30 ACST",
+   "basis": "raw model run",
+   "start_date": "2026-12-11",
+   "published_cat_max": 2,
+   "published_high": [],
+   "id": "20261211-2",
+   "first_seen": "2026-12-06T20:02:57Z",
+   "told": {
+    "level": 1,
+    "n_points": 98,
+    "centroid": [
+     -25.51,
+     136.69
+    ],
+    "rules": [
+     "fire_minor"
+    ]
+   },
+   "prev": null,
+   "episode_id": "E-20261125-3",
+   "episode_kind": "multi_day",
+   "episode_day": 8,
+   "episode_days": 5
+  },
+  {
+   "date": "2026-12-11",
+   "lead": 5,
+   "points": [
+    "-25.54,116.62",
+    "-24.82,115.90",
+    "-24.82,116.62",
+    "-24.10,115.18",
+    "-24.10,115.90",
+    "-23.38,115.90",
+    "-23.38,116.62",
+    "-22.66,115.18",
+    "-21.94,115.18",
+    "-21.94,115.90"
+   ],
+   "n_points": 10,
+   "centroid": [
+    -23.67,
+    115.9
+   ],
+   "bbox": [
+    -25.54,
+    115.18,
+    -21.94,
+    116.62
+   ],
+   "rules": [
+    "fire_minor"
+   ],
+   "level": 1,
+   "districts": [
+    "Gascoyne",
+    "Pilbara"
+   ],
+   "regions": [
+    "pilbara_gascoyne"
+   ],
+   "peak": {
+    "cape": 232,
+    "shear": 6,
+    "scp": 0,
+    "ship": 0,
+    "dcape": 1554,
+    "rain": 0,
+    "hail": 0,
+    "wind": 0,
+    "cat": 0,
+    "heat": 0,
+    "snow72": 0.0,
+    "rain3": 0
+   },
+   "window_local": "Fri 11 Dec 08:00 AWST to Sat 12 Dec 08:00 AWST",
+   "basis": "raw model run",
+   "start_date": "2026-12-11",
+   "published_cat_max": 0,
+   "published_high": [],
+   "id": "20261211-3",
+   "first_seen": "2026-12-06T20:02:57Z",
+   "told": {
+    "level": 1,
+    "n_points": 10,
+    "centroid": [
+     -23.67,
+     115.9
+    ],
+    "rules": [
+     "fire_minor"
+    ]
+   },
+   "prev": null,
+   "episode_id": "E-20261125-3",
+   "episode_kind": "multi_day",
+   "episode_day": 4,
+   "episode_days": 4
+  },
+  {
+   "date": "2026-12-11",
+   "lead": 5,
+   "points": [
+    "-23.38,125.26",
+    "-23.38,125.98"
+   ],
+   "n_points": 2,
+   "centroid": [
+    -23.38,
+    125.62
+   ],
+   "bbox": [
+    -23.38,
+    125.26,
+    -23.38,
+    125.98
+   ],
+   "rules": [
+    "rain3_minor"
+   ],
+   "level": 1,
+   "districts": [
+    "North Interior"
+   ],
+   "regions": [
+    "interior_arid"
+   ],
+   "peak": {
+    "cape": 3583,
+    "shear": 15,
+    "scp": 0,
+    "ship": 0.3,
+    "dcape": 770,
+    "rain": 13.9,
+    "hail": 0,
+    "wind": 0,
+    "cat": 1,
+    "heat": 0,
+    "snow72": 0.0,
+    "rain3": 49.3
+   },
+   "window_local": "Fri 11 Dec 08:00 AWST to Sat 12 Dec 08:00 AWST",
+   "basis": "raw model run",
+   "start_date": "2026-12-11",
+   "published_cat_max": 1,
+   "published_high": [],
+   "id": "20261211-4",
+   "first_seen": "2026-12-06T20:02:57Z",
+   "told": {
+    "level": 1,
+    "n_points": 2,
+    "centroid": [
+     -23.38,
+     125.62
+    ],
+    "rules": [
+     "rain3_minor"
+    ]
+   },
+   "prev": null,
+   "episode_id": "E-20261211-4",
+   "episode_kind": "one_off",
+   "episode_day": 1,
+   "episode_days": 1
+  },
+  {
+   "date": "2026-12-12",
+   "lead": 6,
+   "points": [
+    "-33.46,136.06",
+    "-33.46,136.78",
+    "-32.74,137.50"
+   ],
+   "n_points": 3,
+   "centroid": [
+    -33.22,
+    136.78
+   ],
+   "bbox": [
+    -33.46,
+    136.06,
+    -32.74,
+    137.5
+   ],
+   "rules": [
+    "heat_minor"
+   ],
+   "level": 1,
+   "districts": [
+    "Eastern Eyre Peninsula"
+   ],
+   "regions": [
+    "sa_southeast"
+   ],
+   "peak": {
+    "cape": 15,
+    "shear": 6,
+    "scp": 0,
+    "ship": 0,
+    "dcape": 1449,
+    "rain": 0.2,
+    "hail": 0,
+    "wind": 0,
+    "cat": 0,
+    "heat": 1,
+    "snow72": 0.0,
+    "rain3": 0.2
+   },
+   "window_local": "Sat 12 Dec 10:30 ACDT to Sun 13 Dec 10:30 ACDT",
+   "basis": "raw model run",
+   "start_date": "2026-12-12",
+   "published_cat_max": 0,
+   "published_high": [],
+   "id": "20261212-1",
+   "first_seen": "2026-12-06T20:02:57Z",
+   "told": {
+    "level": 1,
+    "n_points": 3,
+    "centroid": [
+     -33.22,
+     136.78
+    ],
+    "rules": [
+     "heat_minor"
+    ]
+   },
+   "prev": null,
+   "episode_id": "E-20261212-1",
+   "episode_kind": "multi_day",
+   "episode_day": 1,
+   "episode_days": 2
+  },
+  {
+   "date": "2026-12-13",
+   "lead": 7,
+   "points": [
+    "-34.18,150.46",
+    "-33.46,151.18"
+   ],
+   "n_points": 2,
+   "centroid": [
+    -33.82,
+    150.82
+   ],
+   "bbox": [
+    -34.18,
+    150.46,
+    -33.46,
+    151.18
+   ],
+   "rules": [
+    "heat_minor"
+   ],
+   "level": 1,
+   "districts": [
+    "Hunter",
+    "Illawarra"
+   ],
+   "regions": [
+    "nsw_qld_coast"
+   ],
+   "peak": {
+    "cape": 2849,
+    "shear": 28,
+    "scp": 3.2,
+    "ship": 0.9,
+    "dcape": 1242,
+    "rain": 1,
+    "hail": 1,
+    "wind": 0,
+    "cat": 1,
+    "heat": 2,
+    "snow72": 0.0,
+    "rain3": 5.2
+   },
+   "window_local": "Sun 13 Dec 11:00 AEDT to Mon 14 Dec 11:00 AEDT",
+   "basis": "raw model run",
+   "start_date": "2026-12-13",
+   "published_cat_max": 1,
+   "published_high": [],
+   "id": "20261213-1",
+   "first_seen": "2026-12-06T20:02:57Z",
+   "told": {
+    "level": 1,
+    "n_points": 2,
+    "centroid": [
+     -33.82,
+     150.82
+    ],
+    "rules": [
+     "heat_minor"
+    ]
+   },
+   "prev": null,
+   "episode_id": "E-20261213-1",
+   "episode_kind": "one_off",
+   "episode_day": 1,
+   "episode_days": 1
+  },
+  {
+   "date": "2026-12-13",
+   "lead": 7,
+   "points": [
+    "-33.46,136.06",
+    "-33.46,136.78",
+    "-32.74,137.50"
+   ],
+   "n_points": 3,
+   "centroid": [
+    -33.22,
+    136.78
+   ],
+   "bbox": [
+    -33.46,
+    136.06,
+    -32.74,
+    137.5
+   ],
+   "rules": [
+    "heat_minor"
+   ],
+   "level": 1,
+   "districts": [
+    "Eastern Eyre Peninsula"
+   ],
+   "regions": [
+    "sa_southeast"
+   ],
+   "peak": {
+    "cape": 177,
+    "shear": 34,
+    "scp": 0.1,
+    "ship": 0,
+    "dcape": 1584,
+    "rain": 0,
+    "hail": 0,
+    "wind": 0,
+    "cat": 0,
+    "heat": 1,
+    "snow72": 0.0,
+    "rain3": 0
+   },
+   "window_local": "Sun 13 Dec 10:30 ACDT to Mon 14 Dec 10:30 ACDT",
+   "basis": "raw model run",
+   "start_date": "2026-12-13",
+   "published_cat_max": 0,
+   "published_high": [],
+   "id": "20261213-2",
+   "first_seen": "2026-12-06T20:02:57Z",
+   "told": {
+    "level": 1,
+    "n_points": 3,
+    "centroid": [
+     -33.22,
+     136.78
+    ],
+    "rules": [
+     "heat_minor"
+    ]
+   },
+   "prev": null,
+   "episode_id": "E-20261212-1",
+   "episode_kind": "multi_day",
+   "episode_day": 2,
+   "episode_days": 2
   }
  ]
 }
