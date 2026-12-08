@@ -370,20 +370,23 @@
   // ---------------------------------------------------------------- model overlay (SCP, SHIP, SWEAT)
   // The model viewer's own fields, so a square can be judged against them. They come from the viewer's
   // data (models.cyclonesoz.com) through this server, because that bucket only answers the website.
-  // Same ECMWF run and the same colour tables as the viewer (src/components/modelViewer/palettes.js
-  // there is the source: keep these in step with it). A frame is a 16-bit PNG on a lat/lon grid (high
+  // Same ECMWF run and the same colour tables as the Front Line viewer (cyclonesoz.com.au). Its tables
+  // are built up in src/components/modelViewer/palettes.js in the website repo, so these are its final
+  // values, copied out (8 Dec 2026): the standard set, smooth, untoned (exact), faded in from the floor
+  // to fadeTo, as the viewer draws them. To refresh: bundle palettes.js with esbuild (VITE_VIEWER_SITE
+  // unset) and print PALETTES.scp / .ship / .sweat. A frame is a 16-bit PNG on a lat/lon grid (high
   // byte in R, low in G; value = q * scale + offset; 65535 = no data). Here it is smoothed up and
   // painted on the map's own projection. Outlook days run 00Z to 00Z, so "Day max" is the highest
   // value among the run's steps inside that window.
   var MV_PAL={
-    scp:{label:'SCP',min:0,max:20,floor:0.5,ticks:[1,2,4,6,8,12,16,20],
-      stops:[[0.5,'#cfe8ff'],[1,'#8fd3ff'],[2,'#ffe324'],[4,'#ffa21a'],[6,'#ff4d1a'],[8,'#d6127a'],[12,'#8b3cf0'],[16,'#4b1c9c'],[20,'#e9d5ff']],
+    scp:{label:'SCP',min:0,max:24,floor:1,fadeTo:3,exact:true,ticks:[1,2,4,6,8,10,12,16,20],
+      stops:[[1,"#e7f3fd"],[1.999,"#7bb2ec"],[2,"#5b83e9"],[3.998,"#222d87"],[4,"#4cd4c7"],[5.998,"#127269"],[6,"#93e079"],[7.998,"#217c2c"],[8,"#f4ec7d"],[9.998,"#c49f20"],[10,"#f2b563"],[11.998,"#c65a19"],[12,"#f26a5d"],[15.996,"#891420"],[16,"#f58bd7"],[19.996,"#8f1474"],[20,"#cca7f8"],[24,"#4c1997"]],
       note:'Supercell composite parameter: MUCAPE, 0–3 km helicity, 0–6 km shear'},
-    ship:{label:'SHIP',min:0,max:4,floor:0.25,ticks:[0.5,1,1.5,2,2.5,3,4],
-      stops:[[0.25,'#cfe8ff'],[0.5,'#8fd3ff'],[1,'#ffe324'],[1.5,'#ffa21a'],[2,'#ff4d1a'],[2.5,'#d6127a'],[3,'#8b3cf0'],[4,'#e9d5ff']],
+    ship:{label:'SHIP',min:0,max:6,floor:0.5,fadeTo:1.25,exact:true,ticks:[0.5,1,1.5,2,2.5,3,4,5],
+      stops:[[0.5,"#e7f3fd"],[0.9995,"#7bb2ec"],[1,"#5b83e9"],[1.4995,"#222d87"],[1.5,"#4cd4c7"],[1.9995,"#127269"],[2,"#93e079"],[2.4995,"#217c2c"],[2.5,"#f2b563"],[2.9995,"#c65a19"],[3,"#f26a5d"],[3.999,"#891420"],[4,"#f58bd7"],[4.999,"#8f1474"],[5,"#cca7f8"],[6,"#4c1997"]],
       note:'Significant hail parameter (SPC)'},
-    sweat:{label:'SWEAT',min:140,max:440,floor:140,steps:true,ticks:[160,200,240,280,320,360,400,440],
-      stops:[[140,'#f2ecd5'],[160,'#f3e2a0'],[180,'#fbe97f'],[200,'#f6c05a'],[220,'#f07a2e'],[240,'#e8472a'],[260,'#b42619'],[280,'#9b1d14'],[300,'#7d1610'],[320,'#5c0c0a'],[340,'#7c1aa0'],[360,'#a040c8'],[380,'#c462e6'],[400,'#df9af7'],[420,'#f0cbf9']],
+    sweat:{label:'SWEAT',min:150,max:520,floor:160,fadeTo:170,exact:true,ticks:[150,200,250,300,350,400,450],
+      stops:[[150,"#e7f3fd"],[199.95,"#7bb2ec"],[200,"#5b83e9"],[249.95,"#222d87"],[250,"#93e079"],[299.95,"#217c2c"],[300,"#f4ec7d"],[349.95,"#c49f20"],[350,"#f2b563"],[399.95,"#c65a19"],[400,"#f58bd7"],[449.95,"#8f1474"],[450,"#cca7f8"],[520,"#4c1997"]],
       note:'Severe weather threat index'}
   };
   var MV_LUT=1024;
@@ -403,7 +406,7 @@
     var s=p.stops, i;
     if(p.steps){ var c=s[0][1]; for(i=0;i<s.length;i++) if(s[i][0]<=v) c=s[i][1]; return c; }
     if(v<=s[0][0]) return s[0][1];
-    for(i=1;i<s.length;i++) if(v<=s[i][0]){
+    for(i=1;i<s.length;i++) if(v<s[i][0]){
       var f=(v-s[i-1][0])/(s[i][0]-s[i-1][0]), a=s[i-1][1], b=s[i][1];
       return [Math.round(a[0]+(b[0]-a[0])*f),Math.round(a[1]+(b[1]-a[1])*f),Math.round(a[2]+(b[2]-a[2])*f)];
     }
@@ -411,7 +414,7 @@
   }
   Object.keys(MV_PAL).forEach(function(k){
     var p=MV_PAL[k];
-    p.stops=p.stops.map(function(s){return [s[0],mvRgb(mvTone(s[1]))];});
+    p.stops=p.stops.map(function(s){return [s[0],mvRgb(p.exact?s[1]:mvTone(s[1]))];});
     p.lut=[]; for(var i=0;i<MV_LUT;i++) p.lut.push(mvColourAt(p,p.min+i/(MV_LUT-1)*(p.max-p.min)));
   });
 
@@ -493,7 +496,8 @@
         if(!(v>=p.floor)) continue;                   // no data, or under the floor: leave it clear
         var li=Math.round((v-p.min)/span*(MV_LUT-1)); li=li<0?0:(li>MV_LUT-1?MV_LUT-1:li);
         var col=p.lut[li], q=(r*W+cc)*4;
-        o[q]=col[0]; o[q+1]=col[1]; o[q+2]=col[2]; o[q+3]=255;
+        o[q]=col[0]; o[q+1]=col[1]; o[q+2]=col[2];
+        o[q+3]=p.fadeTo>p.floor&&v<p.fadeTo?Math.round(255*(v-p.floor)/(p.fadeTo-p.floor)):255;   // the viewer's fade-in
       }
     }
     ctx.putImageData(img,0,0);
