@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 severemap/vendor-cache/
+.alert-state/
+# the scan's state used to live here, in public; never again (it is in state/alerts.tar.enc)
+docs/archive/alerts/

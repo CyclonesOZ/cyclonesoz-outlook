@@ -10,7 +10,9 @@ nothing to subscribers and writes nothing the map reads.
 
 Reads  docs/archive/raw/outlook.json  (the untouched model run, NOT the published outlook, which
        carries the forecaster's own edits and would mostly alert him to his own forecast).
-Writes docs/archive/alerts/state.json (open events + what he was last told) and last_email.txt.
+Writes state.json (open events + what he was last told), last_email.txt and proposals.json to
+ALERT_STATE_DIR (default .alert-state/, gitignored). Never into docs/: the repo and its Pages site
+are public. The workflow stores that folder encrypted in state/alerts.tar.enc (alert-scan.yml).
 
 Forecast "days" are 00Z-24Z UTC (see build_outlook.R om_url): 10am-10am in QLD, 11am-11am in
 NSW/VIC in daylight saving, 8am-8am in WA. Windows are printed in local time for that reason.
@@ -41,7 +43,8 @@ RAW = os.path.join(ROOT, "docs", "archive", "raw", "outlook.json")
 PUBLISHED = os.path.join(ROOT, "docs", "outlook.json")
 DISTRICTS = os.path.join(ROOT, "docs", "districts.geo.json")
 THRESHOLDS = os.path.join(ROOT, "alerts", "thresholds.json")
-STATE_DIR = os.path.join(ROOT, "docs", "archive", "alerts")
+# Private: the open events, the last email and the draft proposals are Front Line material.
+STATE_DIR = os.environ.get("ALERT_STATE_DIR") or os.path.join(ROOT, ".alert-state")
 STATE = os.path.join(STATE_DIR, "state.json")
 LAST_EMAIL = os.path.join(STATE_DIR, "last_email.txt")
 

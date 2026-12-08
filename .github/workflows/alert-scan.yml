@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write   # commit docs/archive/alerts/ (what the forecaster was last told)
+  contents: write   # commit state/alerts.tar.enc (the scan's memory, encrypted)
 
 jobs:
   scan:
@@ -44,6 +44,31 @@ jobs:
       - name: Run tests
         run: python3 pipeline/test_alert_scan.py && python3 pipeline/test_extra_hazards.py && python3 pipeline/test_proposals.py && python3 pipeline/test_morning_email.py && python3 pipeline/test_fine_areas.py
 
+      # The scan's memory between runs (open events, its last email, the draft proposals) is
+      # Front Line material, and this repo and its Pages site are public. So it lives encrypted in
+      # state/alerts.tar.enc (key: the ALERT_STATE_KEY secret) and is unpacked here into the
+      # runner's temp folder, never into docs/. Without the key, or if it will not unlock, the scan
+      # starts from nothing (harmless: the morning email does not depend on it) and the step says so.
+      - name: Unlock alert state
+        if: ${{ inputs.morning_test != true }}
+        env:
+          ALERT_STATE_KEY: ${{ secrets.ALERT_STATE_KEY }}
+        run: |
+          d="$RUNNER_TEMP/alert-state"; mkdir -p "$d"
+          if [ -z "$ALERT_STATE_KEY" ]; then
+            echo "::warning::ALERT_STATE_KEY is not set: the scan starts from nothing and nothing is saved"
+          elif [ -f state/alerts.tar.enc ]; then
+            if ! { openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass env:ALERT_STATE_KEY \
+                     -in state/alerts.tar.enc -out "$RUNNER_TEMP/alerts.tar" && tar -x -f "$RUNNER_TEMP/alerts.tar" -C "$d"; }; then
+              echo "::warning::state/alerts.tar.enc would not unlock: the scan starts from nothing"
+              rm -rf "$d"; mkdir -p "$d"
+            fi
+            rm -f "$RUNNER_TEMP/alerts.tar"
+          elif [ -d docs/archive/alerts ]; then
+            cp -p docs/archive/alerts/* "$d"/   # one-time move from the old public files (8 Dec 2026)
+          fi
+          cp -a "$d" "$RUNNER_TEMP/alert-state.before"
+
       - name: Scan and email
         env:
           OPENMETEO_KEY: ${{ secrets.OPENMETEO_KEY }}
@@ -57,6 +82,7 @@ jobs:
           # read-only key for the model viewer's paid frames (models.cyclonesoz.com); sent as a header, never printed
           MODEL_GATE_KEY: ${{ secrets.MODEL_GATE_KEY }}
           MODEL_CACHE_DIR: ${{ runner.temp }}/models
+          ALERT_STATE_DIR: ${{ runner.temp }}/alert-state
         run: |
           if [ "${{ inputs.morning_test }}" = "true" ]; then
             python3 pipeline/alert_scan.py --morning-only --send
@@ -66,10 +92,20 @@ jobs:
 
       - name: Commit alert state
         if: ${{ inputs.morning_test != true }}
+        env:
+          ALERT_STATE_KEY: ${{ secrets.ALERT_STATE_KEY }}
         run: |
           git config user.name  "outlook-bot"
           git config user.email "actions@github.com"
-          git add docs/archive/alerts
+          d="$RUNNER_TEMP/alert-state"
+          # Re-encrypt only when the state changed (a fresh salt would otherwise make a commit every run).
+          if [ -n "$ALERT_STATE_KEY" ] && { [ ! -f state/alerts.tar.enc ] || ! diff -rq "$d" "$RUNNER_TEMP/alert-state.before" >/dev/null; }; then
+            mkdir -p state
+            tar -c -C "$d" . | openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -md sha256 \
+              -pass env:ALERT_STATE_KEY -out state/alerts.tar.enc
+            git add state/alerts.tar.enc
+          fi
+          git rm -r -q --ignore-unmatch docs/archive/alerts   # the old public copies, if still there
           git commit -m "Alert scan state $(date -u +%Y-%m-%d)" || echo "no change"
           for i in 1 2 3 4 5; do
             git push && break
