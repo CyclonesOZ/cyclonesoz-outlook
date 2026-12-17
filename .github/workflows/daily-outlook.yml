@@ -99,15 +99,19 @@ jobs:
         timeout-minutes: 15
         run: Rscript -e 'options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/2026-12-01")); install.packages(c("thunder","jsonlite")); if (!requireNamespace("thunder", quietly=TRUE)) stop("thunder failed to install"); v <- c(thunder = as.character(packageVersion("thunder")), jsonlite = as.character(packageVersion("jsonlite"))); print(v); if (!identical(unname(v), c("1.1.5", "2.0.0"))) stop("unexpected package versions")'
 
-      - name: Python libraries for radar verification
-        # pipeline/radar_obs.py decodes the app's radar PNG with numpy and Pillow. Optional: if
-        # this fails the radar check logs and skips, and the outlook is built regardless.
+      - name: Python libraries for radar verification and the storm-rain layer
+        # pipeline/radar_obs.py decodes the app's radar PNG with numpy and Pillow; the heavy-rain storm
+        # layer (pipeline/storm_rain_layer.py, 17 Dec 2026) also needs scipy. Optional: if this fails
+        # both log and skip, and the outlook is built regardless.
         continue-on-error: true
-        run: python3 -m pip install --quiet --break-system-packages numpy==2.2.6 pillow==11.3.0
+        run: python3 -m pip install --quiet --break-system-packages numpy==2.2.6 pillow==11.3.0 scipy==1.15.3
 
       - name: Build outlook
         env:
           OPENMETEO_KEY: ${{ secrets.OPENMETEO_KEY }}
+          # read-only key for our ECMWF grids (models.cyclonesoz.com), for the storm-rain layer; sent as a header, never printed
+          MODEL_GATE_KEY: ${{ secrets.MODEL_GATE_KEY }}
+          MODEL_CACHE_DIR: ${{ runner.temp }}/models
         run: Rscript pipeline/build_outlook.R
 
       - name: Commit result
