@@ -168,13 +168,14 @@ def rain_tiers(rain24, rain72, pw, pw_thr, normal):
 # lid, mid-levels moist enough to keep the rain falling, downdrafts that are not too dry, and storms
 # actually forming nearby in the model (its convective rain anywhere within ~50 km, so a few mm in the
 # wrong valley still counts). Tuned on 24 days of ECMWF 0.1 deg runs (22 Nov - 16 Dec 2026) against the
-# Bureau's rain gauges, south of 20 S: it caught 63% of the clusters of 50 mm+ falls on day 1 (the
-# model's own 30 mm rain, 50%), 23 of them ones the model's rain missed, and 16 Dec at 1, 2 and 3 days.
-# Its areas are larger and about 1 in 5 gets a 50 mm gauge (1 in 3 a 30 mm one); the model rain's, 1 in 8.
+# Bureau's rain gauges, south of the Tropic: it caught 63% of the clusters of 50 mm+ falls on day 1 and
+# 64% on day 2 (the model's own 30 mm rain: 52% and 47%), 19 of them ones the model's rain missed, and
+# 16 Dec at 1, 2 and 3 days. About 1 in 5 of its areas gets a 50 mm gauge (the model rain's, 1 in 7).
 # Steering wind (slow storms) and the freezing level did not separate wet from dry in that sample, so
 # they are left out. Tier 2 is moister air (90% of the line) with 20 mm+ of model storm rain nearby: a
-# fifth of tier 1's area, it caught 41% of the 80 mm+ clusters and 16 Dec at 1, 2 and 3 days.
-# The tropics (north of 20 S) are left out: heavy storm rain there is routine (Josh).
+# quarter of tier 1's area, 3 in 10 of its areas get a 50 mm gauge, and it caught 16 Dec at 1, 2 and 3 days.
+# The tropics are left out (Josh: heavy storm rain "up there is not significant"), split at the Tropic
+# of Capricorn as build_outlook.R splits its rainfall thresholds.
 STORM_RAIN = {"pw_frac": 0.8,      # precipitable water, share of the month's heavy-rain line (pw_thr)
               "cape": 800,         # J/kg, the day's most-unstable CAPE
               "cin": -50,          # J/kg, at the moist-unstable step: no lid
@@ -184,7 +185,7 @@ STORM_RAIN = {"pw_frac": 0.8,      # precipitable water, share of the month's he
               "crain_2": 20,       # mm, the same for tier 2
               "pw_frac_2": 0.9,    # tier 2's moisture, share of pw_thr
               "near_deg": 0.5,
-              "lat_max": -20.0}
+              "lat_max": -23.5}
 
 
 def storm_rain_tiers(r, pw_thr, normal, lats, res, cfg=None):

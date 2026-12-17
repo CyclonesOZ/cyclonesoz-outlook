@@ -437,6 +437,10 @@ def describe(it, run, places, labels):
         wind, hail, stp = peak("wind")[0], peak("hail")[0], peak("stp")[0]
         rain = peak("rain")[0]
         flash = it.get("flash", 0)
+        if flash and all(r.startswith("flash_") for r in it["rules"]):
+            # Only the heavy-rain rule fired: the model's own wind and hail tiers there are below what
+            # your published map counts as severe (the storm rules read that map), so they are not said.
+            wind = hail = stp = 0
         # Heavy rain leads when it is the only threat or the intense tier (the 16 Dec Ipswich storm)
         rain_first = flash >= 2 or (flash and not (wind or hail >= 2))
         threats = []

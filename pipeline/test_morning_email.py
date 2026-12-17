@@ -126,6 +126,12 @@ class MorningEmailTest(unittest.TestCase):
         self.assertIn("Main threat: intense rainfall that may lead to dangerous flash flooding", notes)
         self.assertNotIn("Rain is secondary", notes)
         self.assertEqual(len(item.split("\n")), 6)
+        # the model's wind tier is not said when only the heavy-rain rule fired
+        pts3 = pts + [(-28.0, 152.3)]  # a Minor on one day needs three points to be listed, not just mapped
+        run = run_with({p: [rec(cape=1800, shear=15, cat=2, wind=1, rain=4, pw=52, pw_thr=58.6, flash=1)] * 4 for p in pts3})
+        subject, body = M.compose(run, th, [event(DATES[0], pts3, ["flash_1"])], REAL_DISTRICTS, [])
+        self.assertIn("Heavy rainfall, flash flooding.", body)
+        self.assertNotIn("Damaging winds", body.split("\n1. ")[1].split("\n\n")[0])
         # with wind as well, a tier-1 rain threat comes second and the headline stays plain storms
         run = run_with({p: [rec(cape=2500, shear=40, wind=2, cat=3, rain=12, pw=52, pw_thr=58.6, flash=1)] * 4 for p in pts})
         subject, body = M.compose(run, th, [event(DATES[0], pts, ["storms_minor", "wind_mod", "flash_1"])], REAL_DISTRICTS, [])
