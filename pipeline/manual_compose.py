@@ -84,7 +84,8 @@ def harmonise(rec, cat):
     brought into line with it using the pipeline's own rules: thunderstorm chance under the
     "Chance" bar where he shows no risk and at least at it where he shows any (80%+ from Moderate
     up), hail no higher than the category, no damaging wind below Marginal and nothing above
-    Damaging below Moderate. Returns rec itself when nothing needs to change."""
+    Damaging below Moderate, and heavy-rain storms on the Excessive Rainfall layer only where he
+    shows storms. Returns rec itself when nothing needs to change."""
     raw_c = rec.get("cat", 0)
     tp = rec.get("tprob", 0) or 0
     hail = rec.get("hail", 0) or 0
@@ -94,10 +95,24 @@ def harmonise(rec, cat):
     else:
         ntp, nhail = tprob_floor(tp, cat), min(hail, cat)
         nwind = 0 if cat < 2 else (min(wind, 1) if cat < 3 else wind)
-    if cat == raw_c and (ntp, nhail, nwind) == (tp, hail, wind):
+    # Heavy-rain storms (pipeline/storm_rain_layer.py) are on the Excessive Rainfall layer only where
+    # the map shows storms: "srain" is the storm tier, "fq" the rainfall-total tier it replaced.
+    flood = rec.get("flood", 0) or 0
+    nflood = flood
+    if "srain" in rec:
+        base = rec.get("fq", flood)
+        nflood = max(base, rec["srain"]) if cat >= 1 else base
+    if cat == raw_c and (ntp, nhail, nwind, nflood) == (tp, hail, wind, flood):
         return rec
     out = dict(rec)
     out.update(cat=cat, tprob=ntp, hail=nhail, wind=nwind)
+    if nflood != flood:
+        base = rec.get("fq", flood)
+        out["flood"] = nflood
+        if nflood > base:
+            out["fq"] = base
+        else:
+            out.pop("fq", None)
     if cat != raw_c:
         out["raw_cat"] = raw_c
         out["conditional"] = False

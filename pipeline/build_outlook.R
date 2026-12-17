@@ -1416,6 +1416,18 @@ if (ENABLE_FRAMES && is.null(HIST_DATE)) {
              file.path(FRAME_DIR, "index.json"), auto_unbox=TRUE)
 }
 
+# Heavy-rain storms on the Excessive Rainfall layer, days 1-3 south of the Tropic (Josh, 17 Dec 2026:
+# "yesterday should have flagged a heavy rainfall risk through southeast Queensland"). flood_cat()
+# above needs 60 mm a day or 40 mm an hour there and almost never fires; pipeline/storm_rain_layer.py
+# adds the morning email's storm rule from our ECMWF grids, before the raw copy so the raw run and
+# everything composed from it carry it. It never fails the build: without the grids (no
+# MODEL_GATE_KEY, no numpy/scipy, no recent run) it says why and leaves outlook.json as it was.
+if (is.null(HIST_DATE)) {
+  sres <- tryCatch(system2("python3", c("pipeline/storm_rain_layer.py", OUT), stdout=TRUE, stderr=TRUE),
+                   error=function(e) paste("storm-rain layer skipped:", conditionMessage(e)))
+  cat(paste(sres, collapse="\n"), "\n")
+}
+
 # Keep the untouched model run in docs/archive/raw/ (see MANUAL_OUTLOOK above), then, in manual
 # mode, carry the newest published edit forward over it into docs/outlook.json and the frames.
 # Wrapped so a problem here can never cost the outlook: on any failure the raw run (already

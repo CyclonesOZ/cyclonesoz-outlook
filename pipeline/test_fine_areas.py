@@ -176,5 +176,89 @@ class FetchTest(unittest.TestCase):
         self.assertIn("HTTPError", str(cm.exception))
 
 
+class _Fine:
+    """FineDays stand-in for patch_run: every point's box is the whole little grid, one flash tier a day."""
+    class _Run:
+        label = "ECMWF test"
+
+    def __init__(self, dates, flash):
+        self.dates, self.run = dates, self._Run()
+        full = lambda v: np.full((3, 3), float(v))
+        self.days = [{"wind": full(0), "wind_kmh": full(40), "hail": full(0), "gust": full(50),
+                      "rain_tier": full(0), "flash": full(f), "rain": full(5), "pw": full(50),
+                      "pw_thr": full(55), "normal": full(80)} for f in flash]
+
+    def box(self, lat, lon, half):
+        return slice(None), slice(None)
+
+    def day_index(self, date):
+        return self.dates.index(date) if date in self.dates else None
+
+
+class StormRainLayerTest(unittest.TestCase):
+    """pipeline/storm_rain_layer.py: heavy-rain storms on the outlook's Excessive Rainfall layer."""
+
+    def run_of(self):
+        dates = ["2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"]
+        day = lambda cat, flood=0: {"cat": cat, "flood": flood, "tprob": 40, "hail": 0, "wind": 0}
+        return {"dates": dates, "points": [
+            {"lat": -27.6, "lon": 152.8, "d": [day(2), day(1), day(0), day(2)]},        # Ipswich
+            {"lat": -20.0, "lon": 145.0, "d": [day(2), day(2), day(2), day(2)]},        # tropics
+            {"lat": -30.2, "lon": 149.8, "d": [day(1, 2), day(1), day(1), day(1)]},     # already Moderate
+        ]}
+
+    def test_layer_raises_flood_south_of_the_tropic_where_the_map_has_storms(self):
+        import storm_rain_layer as L
+        out = self.run_of()
+        raised = L.apply(out, _Fine(out["dates"][:3], [1, 2, 2]), 0.72)
+        ips, trop, wet = out["points"]
+        self.assertEqual([d["flood"] for d in ips["d"]], [1, 2, 0, 0])   # day 3 cat 0: noted, not shown
+        self.assertEqual([d.get("srain") for d in ips["d"]], [1, 2, 2, None])  # day 4 untouched
+        self.assertEqual(ips["d"][0]["fq"], 0)
+        self.assertNotIn("fq", ips["d"][2])
+        self.assertEqual([d["flood"] for d in trop["d"]], [0, 0, 0, 0])
+        self.assertNotIn("srain", trop["d"][0])
+        self.assertEqual(wet["d"][0]["flood"], 2)          # the rainfall-total tier was already higher
+        self.assertNotIn("fq", wet["d"][0])
+        self.assertEqual(raised, 4)
+        self.assertEqual(out["storm_rain"]["raised"], 4)
+
+    def test_published_category_decides_where_it_shows(self):
+        import storm_rain_layer as L
+        import manual_compose as C
+        out = self.run_of()
+        L.apply(out, _Fine(out["dates"][:3], [1, 2, 2]), 0.72)
+        ips = out["points"][0]["d"]
+        none = C.harmonise(ips[1], 0)                      # he takes the storms off: Moderate goes
+        self.assertEqual((none["flood"], none.get("fq")), (0, None))
+        some = C.harmonise(ips[2], 1)                      # he adds TSTM where the model had none
+        self.assertEqual((some["flood"], some["fq"]), (2, 0))
+        self.assertIs(C.harmonise(ips[0], 2), ips[0])      # same storms, nothing to change
+        plain = {"cat": 0, "flood": 1, "tprob": 10, "hail": 0, "wind": 0}   # no storm tier: never touched
+        self.assertEqual(C.harmonise(plain, 0)["flood"], 1)
+        self.assertEqual(C.harmonise(plain, 3)["flood"], 1)
+
+    def test_layer_leaves_the_file_alone_without_the_grids(self):
+        import json
+        import tempfile
+        import storm_rain_layer as L
+        old = L.__dict__.get("main")
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "outlook.json")
+            with open(p, "w") as f:
+                json.dump(self.run_of(), f)
+            with open(p) as f:
+                before = f.read()
+            import fine_grid
+            real = fine_grid.latest_run
+            fine_grid.latest_run = lambda **kw: None       # no run in the bucket
+            try:
+                self.assertEqual(old(p), 0)
+            finally:
+                fine_grid.latest_run = real
+            with open(p) as f:
+                self.assertEqual(f.read(), before)
+
+
 if __name__ == "__main__":
     unittest.main()
