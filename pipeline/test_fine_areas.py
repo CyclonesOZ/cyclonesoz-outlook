@@ -45,6 +45,42 @@ class RulesTest(unittest.TestCase):
         self.assertEqual(F.rain_tiers(np.array([15.0]), z, np.array([65.0]), np.array([40.0]), np.array([20.0]))[0], 0)
         self.assertEqual(F.rain_tiers(np.array([70.0]), z, np.array([80.0]), np.array([76.0]), np.array([300.0]))[0], 0)  # wet season normal
 
+    def test_heavy_rain_storms_need_every_ingredient(self):
+        # 16 Dec 2026 over Ipswich (ECMWF 15/12Z): 51 mm of moisture against a 58.6 mm line, CAPE ~1,800,
+        # no lid, DCAPE ~580, RH700 ~76%, a few mm of model storm rain nearby. The storm and rain rules
+        # both missed it; this one must not.
+        lats, lons = np.array([-27.6, -27.7, -27.8]), np.array([152.7, 152.8, 152.9])
+        shape = (3, 3)
+        full = lambda v: np.full(shape, float(v))
+
+        def day(**kw):
+            r = {"rain": full(3), "crain": full(0), "sr_pw": full(51), "sr_cape": full(1800), "sr_cin": full(-5),
+                 "sr_dcape": full(580), "sr_r700": full(76)}
+            r.update({k: full(v) for k, v in kw.items()})
+            return r
+
+        thr, land = full(58.6), full(80)
+        r = day(); r["crain"][0, 0] = 12.5          # storms in the model one cell away is enough
+        self.assertTrue((F.storm_rain_tiers(r, thr, land, lats, 0.1) == 1).all())
+        for bad in ({"sr_pw": 45}, {"sr_cape": 500}, {"sr_cin": -120}, {"sr_dcape": 1300}, {"sr_r700": 35}):
+            r = day(crain=12.5, **bad)
+            self.assertFalse(F.storm_rain_tiers(r, thr, land, lats, 0.1).any(), bad)
+        self.assertFalse(F.storm_rain_tiers(day(crain=2), thr, land, lats, 0.1).any())     # no storms in the model
+        self.assertFalse(F.storm_rain_tiers(day(crain=12.5), thr, full(np.nan), lats, 0.1).any())  # at sea
+        self.assertFalse(F.storm_rain_tiers(day(crain=12.5), thr, land, lats + 10, 0.1).any())    # tropics (17-18 S)
+        # tier 2: moister (90% of the line) and 20 mm+ of model storm rain nearby
+        self.assertTrue((F.storm_rain_tiers(day(crain=24.5, sr_pw=54), thr, land, lats, 0.1) == 2).all())
+        self.assertTrue((F.storm_rain_tiers(day(crain=24.5, sr_pw=51), thr, land, lats, 0.1) == 1).all())
+        # a run without the fields (older frames) flags nothing rather than failing
+        self.assertFalse(F.storm_rain_tiers({"rain": full(3)}, thr, land, lats, 0.1).any())
+
+    def test_morning_rules_add_the_heavy_rain_storm_rules(self):
+        th = F.morning_rules({"rules": [{"id": "storms_minor", "level": 1}, {"id": "rain_minor", "level": 1}]})
+        ids = [r["id"] for r in th["rules"]]
+        self.assertIn("flash_1", ids)
+        self.assertIn("flash_2", ids)
+        self.assertNotIn("rain_minor", ids)
+
     def test_climate_maps(self):
         cl = F.Climate()
         rain, pw = cl.on(np.array([-12.46]), np.array([130.84]), 11)              # Darwin, November

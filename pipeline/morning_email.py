@@ -61,7 +61,7 @@ PC_RADIUS_DEG = 0.45  # postcodes "near" an item: centre within ~50 km of a firi
 TIER = {1: "Minor", 2: "Moderate", 3: "Significant", 4: "Major"}
 
 # Rule id prefix -> hazard family. Families are what an SWPA is issued for.
-FAMILY = {"storms": "storms", "hail": "storms", "wind": "storms", "tor": "storms",
+FAMILY = {"storms": "storms", "hail": "storms", "wind": "storms", "tor": "storms", "flash": "storms",
           "rain": "rain", "rain3": "rain", "rainf": "rain", "gust": "wind", "fire": "fire", "heat": "heat",
           "frost": "frost", "snow": "snow", "tc": "tc"}
 ORDER = ["tc", "storms", "rain", "wind", "snow", "heat", "fire", "frost"]
@@ -299,6 +299,8 @@ def build_items(events, th, places=None):
             # points Josh's published map calls HIGH; pub_known says that map covered these days at all
             "pub_high": sorted({k for e in evs for k in e.get("published_high", [])}),
             "pub_known": any("published_high" in e for e in evs),
+            # heavy-rain storm tier from fine_areas.storm_rain_tiers (flash_1 / flash_2), 0 if none fired
+            "flash": max((levels[r] for e in evs for r in e["rules"] if r.startswith("flash_")), default=0),
             "n_pc": places.postcodes_near(pts) if places else 0,
         })
     # Tier first (Josh's scheme), then the item that touches the most postcodes.
@@ -411,6 +413,8 @@ def describe(it, run, places, labels):
         head = "Extreme fire weather in %s" % area
     if fam == "rain" and all(r.startswith("rain3") for r in it["rules"]):
         head = "Persistent heavy rain possible in %s" % area
+    if fam == "storms" and it.get("flash") and all(r.startswith("flash_") for r in it["rules"]):
+        head = "Severe storms with heavy rain possible in %s" % area
     if fam == "frost" and any(r != "frost_minor" for r in it["rules"]):
         head = "Severe frost possible in %s" % area
 
@@ -432,7 +436,17 @@ def describe(it, run, places, labels):
         cape, shear = peak("cape")[0], peak("shear")[0]
         wind, hail, stp = peak("wind")[0], peak("hail")[0], peak("stp")[0]
         rain = peak("rain")[0]
+        flash = it.get("flash", 0)
+        if flash and all(r.startswith("flash_") for r in it["rules"]):
+            # Only the heavy-rain rule fired: the model's own wind and hail tiers there are below what
+            # your published map counts as severe (the storm rules read that map), so they are not said.
+            wind = hail = stp = 0
+        # Heavy rain leads when it is the only threat or the intense tier (the 16 Dec Ipswich storm)
+        rain_first = flash >= 2 or (flash and not (wind or hail >= 2))
         threats = []
+        rain_threat = "intense rainfall, dangerous flash flooding" if flash >= 2 else "heavy rainfall, flash flooding" if flash else ""
+        if rain_threat and rain_first:
+            threats.append(rain_threat)
         if wind >= 3:
             threats.append("destructive winds 125+ km/h (isolated 160+)")
         elif wind >= 2:
@@ -445,9 +459,14 @@ def describe(it, run, places, labels):
             threats.append("large hail 3-6 cm")
         if stp >= 1:
             threats.append("tornado risk")
+        if rain_threat and not rain_first:
+            threats.append(rain_threat)
         said = ", ".join(threats) or "severe storms (outlook category MDT+)"
-        cond = "%s. CAPE %s J/kg, shear %d kt.%s" % (
+        pw = max((r.get("pw") or 0) for _, _, _, r in pds) if pds else 0
+        thr = statistics.median([r.get("pw_thr") or 0 for _, _, _, r in pds]) if pds else 0
+        cond = "%s. CAPE %s J/kg, shear %d kt%s.%s" % (
             said[:1].upper() + said[1:], format(r100(cape), ","), shear,
+            ", precipitable water %d mm (heavy-rain line %d)" % (round(pw), round(thr)) if flash else "",
             "" if it["pub_cat"] < 0 else " Not in your outlook." if it["pub_cat"] == 0 else " Your outlook: %s." % CAT[it["pub_cat"]])
         if it.get("pub_known"):
             # Josh's published map decides what is "very dangerous": only where he has drawn HIGH.
@@ -458,12 +477,18 @@ def describe(it, run, places, labels):
         else:
             inner = [(lat, lon) for lat, lon, _, r in ranked
                      if (r.get("cat") or 0) >= 4 or (r.get("wind") or 0) >= 2 or (r.get("hail") or 0) >= 3 or (r.get("stp") or 0) >= 2]
+        if flash >= 2:  # intense rain is "very dangerous" whatever the published map says (Josh, 17 Dec)
+            inner += [(lat, lon) for lat, lon, _, r in ranked if (r.get("flash") or 0) >= 2 and (lat, lon) not in inner]
         inner_towns = places.towns_near(inner, n=3) if inner else []
         it["inner"] = set(inner)
         writer = "Writer: Severe thunderstorms · %s. Outer: %s%s." % (TIER[it["level"]], place, around)
         if inner:
             writer += " Inner: around %s." % (", ".join(inner_towns) or "the strongest points")
         said = []  # the same threats in member words: the writer copies the notes' vocabulary
+        rain_said = ("intense rainfall that may lead to dangerous flash flooding" if flash >= 2 else
+                     "heavy rainfall that may lead to flash flooding" if flash else "")
+        if rain_said and rain_first:
+            said.append(rain_said)
         if wind >= 3:
             said.append("destructive wind gusts of 125 km/h or more, possibly up to 160 km/h")
         elif wind >= 2:
@@ -476,15 +501,26 @@ def describe(it, run, places, labels):
             said.append("large hail, 3 to 6 cm")
         if stp >= 1:
             said.append("a brief tornado can't be ruled out")
+        if rain_said and not rain_first:
+            said.append(rain_said)
         notes.append("Severe thunderstorms possible %s over %s." % (when, area))
         if said:
             notes.append("Main threat: %s with the strongest storms." % said[0])
         if len(said) > 1:
             notes.append("Also possible: %s." % " and ".join(said[1:]))
-        notes.append("Very unstable air (CAPE around %s J/kg) with %s shear (about %d kt), so storms that form can organise%s."
-                     % (format(r100(cape), ","), "strong" if shear >= 40 else "moderate" if shear >= 25 else "weak", r5(shear),
-                        ", with some supercells" if shear >= 35 and cape >= 1500 else ""))
-        notes.append("Rain is secondary: up to about %d mm under storms." % r5(rain) if rain >= 5 else "Little rain with them.")
+        if flash and shear < 25:  # the usual heavy-rain storm day: unstable but light winds aloft
+            notes.append("Unstable air (CAPE around %s J/kg) with weak shear (about %d kt)."
+                         % (format(r100(cape), ","), r5(shear)))
+        else:
+            notes.append("Very unstable air (CAPE around %s J/kg) with %s shear (about %d kt), so storms that form can organise%s."
+                         % (format(r100(cape), ","), "strong" if shear >= 40 else "moderate" if shear >= 25 else "weak", r5(shear),
+                            ", with some supercells" if shear >= 35 and cape >= 1500 else ""))
+        if flash:
+            month = dt.date.fromisoformat(it["dates"][0]).strftime("%B")
+            notes.append("The air is very moist for %s (precipitable water up to about %d mm), so storms can drop a lot of rain in a short time%s."
+                         % (month, round(pw), ", and slow or repeated storms can bring very heavy falls" if flash >= 2 else ""))
+        else:
+            notes.append("Rain is secondary: up to about %d mm under storms." % r5(rain) if rain >= 5 else "Little rain with them.")
     elif fam == "rain" and run.get("fine"):
         # patch_run's numbers: ECMWF rain over each point's box, the month's normal, and the moisture
         totals = sorted(rain72(run, lat, lon, win0) for lat, lon in sorted(set(pts)))

@@ -107,6 +107,39 @@ class MorningEmailTest(unittest.TestCase):
         item = body.split("\n1. ")[1].split("\n\n")[0]
         self.assertEqual(len(item.split("\n")), 6)  # Josh: the first email was "way too long"
 
+    def test_heavy_rain_storms_are_storm_items_with_rain_first(self):
+        # Josh, 17 Dec: a storm over Ipswich "produced intense rainfall and actually went very dangerous"
+        th = {"rules": TH["rules"] + [{"id": "flash_1", "level": 1, "label": "Severe storms with heavy rain"},
+                                      {"id": "flash_2", "level": 2, "label": "Severe storms with intense rain"}]}
+        pts = [(-27.6, 152.8), (-28.3, 152.8)]
+        run = run_with({p: [rec(cape=1800, shear=15, cat=2, rain=4, pw=52, pw_thr=58.6, flash=2)] * 4 for p in pts})
+        items = M.build_items([event(DATES[0], pts, ["flash_2", "flash_1"])], th)
+        self.assertEqual(len(items), 1)
+        self.assertEqual((items[0]["fam"], items[0]["flash"], items[0]["level"]), ("storms", 2, 2))
+        subject, body = M.compose(run, th, [event(DATES[0], pts, ["flash_2", "flash_1"])], REAL_DISTRICTS, ["test data"])
+        item = body.split("\n1. ")[1].split("\n\n")[0]
+        self.assertIn("Severe storms with heavy rain possible in", item.split("\n")[0])
+        self.assertIn("Intense rainfall, dangerous flash flooding.", item)
+        self.assertIn("precipitable water 52 mm (heavy-rain line 59)", item)
+        self.assertIn("Inner: around", item)                       # tier 2 draws the very dangerous ring
+        notes = item.split("Notes: ")[1]
+        self.assertIn("Main threat: intense rainfall that may lead to dangerous flash flooding", notes)
+        self.assertNotIn("Rain is secondary", notes)
+        self.assertEqual(len(item.split("\n")), 6)
+        # the model's wind tier is not said when only the heavy-rain rule fired
+        pts3 = pts + [(-28.0, 152.3)]  # a Minor on one day needs three points to be listed, not just mapped
+        run = run_with({p: [rec(cape=1800, shear=15, cat=2, wind=1, rain=4, pw=52, pw_thr=58.6, flash=1)] * 4 for p in pts3})
+        subject, body = M.compose(run, th, [event(DATES[0], pts3, ["flash_1"])], REAL_DISTRICTS, [])
+        self.assertIn("Heavy rainfall, flash flooding.", body)
+        self.assertNotIn("Damaging winds", body.split("\n1. ")[1].split("\n\n")[0])
+        # with wind as well, a tier-1 rain threat comes second and the headline stays plain storms
+        run = run_with({p: [rec(cape=2500, shear=40, wind=2, cat=3, rain=12, pw=52, pw_thr=58.6, flash=1)] * 4 for p in pts})
+        subject, body = M.compose(run, th, [event(DATES[0], pts, ["storms_minor", "wind_mod", "flash_1"])], REAL_DISTRICTS, [])
+        item = body.split("\n1. ")[1].split("\n\n")[0]
+        self.assertIn("Severe storms possible in", item.split("\n")[0])
+        self.assertIn("Destructive winds 125+ km/h, heavy rainfall, flash flooding.", item)
+        self.assertIn("Also possible: heavy rainfall that may lead to flash flooding.", item)
+
     @staticmethod
     def _unpack(link, marker):
         import base64, json, zlib
