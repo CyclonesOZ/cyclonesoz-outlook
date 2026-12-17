@@ -142,6 +142,10 @@ class MorningEmailTest(unittest.TestCase):
         self.assertEqual(M.valid_text(v), "Fri 10 Jul 9 pm to Sat 11 Jul 9 am AWST")  # the night into the frosty morning
         v = M.valid_window(item("fire", perth, ["2026-12-18", "2026-12-19"]), None, places)
         self.assertEqual(M.valid_text(v), "Fri 18 Dec 9 am to Sat 19 Dec 9 pm AWST")
+        v = M.valid_window(item("heat", perth, ["2026-12-20"]), None, places)   # whole days, not "midnight to midnight"
+        self.assertEqual(M.valid_text(v), "Sun 20 Dec, all day AWST")
+        v = M.valid_window(item("heat", bris, ["2026-12-20", "2026-12-21"]), None, places)
+        self.assertEqual(M.valid_text(v), "Sun 20 Dec to Mon 21 Dec, all day AEST")
         v = M.valid_window(item("tc", perth, ["2026-12-18"]), None, places)     # cyclones keep the model day
         self.assertEqual((v["from"].isoformat(), v["until"].isoformat()), ("2026-12-18T00:00:00+00:00", "2026-12-19T00:00:00+00:00"))
 
