@@ -211,6 +211,18 @@ class ModelRun:
         mw = np.hypot((stack["u850"] + stack["u500"]) / 2, (stack["v850"] + stack["v500"]) / 2) * 1.94384
         mw = take(mw, top[0])
         out["dcp"] = (out["dcape"] / 980) * (out["mucape"] / 2000) * (out["shear6"] * 1.94384 / 20) * (mw / 16)
+        # Heavy-rain storms (fine_areas.storm_rain_tiers): the day's most moisture and instability, and
+        # the inhibition, downdraft energy and 700 hPa humidity at the step where moisture times CAPE
+        # peaks. Same 3-hourly steps as the severe set; tcwv is hourly, so its frame at each step.
+        if all(f in stack for f in ("mucape", "mucin", "dcape", "r700")) and self.has("tcwv"):
+            tsteps = self.steps("tcwv")
+            tw = np.nan_to_num(np.stack([self.frame("tcwv", min(tsteps, key=lambda t: abs(t - s))) for s in steps]), nan=0.0)
+            k = np.argmax(stack["mucape"] * tw, axis=0)
+            out["sr_pw"] = tw.max(0)
+            out["sr_cape"] = stack["mucape"].max(0)
+            out["sr_cin"] = take(stack["mucin"], k)
+            out["sr_dcape"] = take(stack["dcape"], k)
+            out["sr_r700"] = take(stack["r700"], k)
         return out
 
 

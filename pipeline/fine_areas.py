@@ -157,6 +157,51 @@ def rain_tiers(rain24, rain72, pw, pw_thr, normal):
     return np.where(pw >= pw_thr, t, 0).astype(np.int8)
 
 
+# Heavy-rain thunderstorms. Josh, 17 Dec 2026: "I want to build some kind of algorithm for severe
+# thunderstorms resulting in heavy rainfall ... right now we're only doing damaging winds and large hail",
+# after a storm over Ipswich and the Scenic Rim on 16 Dec dropped 60-100 mm and went very dangerous with
+# nothing in the email. The storm rules need the outlook's MDT (a shear test: 14-18 kt that day) and the
+# rain rules need the model's own rain (1-3 mm there) and moisture above the heavy-rain line (51-55 mm
+# against 58.6), so neither could see it.
+#
+# So this one asks the ingredients, not the model's rain: moist air for the month, instability with no
+# lid, mid-levels moist enough to keep the rain falling, downdrafts that are not too dry, and storms
+# actually forming nearby in the model (its convective rain anywhere within ~50 km, so a few mm in the
+# wrong valley still counts). Tuned on 24 days of ECMWF 0.1 deg runs (22 Nov - 16 Dec 2026) against the
+# Bureau's rain gauges, south of 20 S: it caught 63% of the clusters of 50 mm+ falls on day 1 (the
+# model's own 30 mm rain, 50%), 23 of them ones the model's rain missed, and 16 Dec at 1, 2 and 3 days.
+# Its areas are larger and about 1 in 5 gets a 50 mm gauge (1 in 3 a 30 mm one); the model rain's, 1 in 8.
+# Steering wind (slow storms) and the freezing level did not separate wet from dry in that sample, so
+# they are left out. Tier 2 is moister air (90% of the line) with 20 mm+ of model storm rain nearby: a
+# fifth of tier 1's area, it caught 41% of the 80 mm+ clusters and 16 Dec at 1, 2 and 3 days.
+# The tropics (north of 20 S) are left out: heavy storm rain there is routine (Josh).
+STORM_RAIN = {"pw_frac": 0.8,      # precipitable water, share of the month's heavy-rain line (pw_thr)
+              "cape": 800,         # J/kg, the day's most-unstable CAPE
+              "cin": -50,          # J/kg, at the moist-unstable step: no lid
+              "dcape": 1100,       # J/kg, at that step: drier downdrafts evaporate the rain and run out
+              "r700": 50,          # %, at that step
+              "crain": 8,          # mm, model convective rain on the day within near_deg
+              "crain_2": 20,       # mm, the same for tier 2
+              "pw_frac_2": 0.9,    # tier 2's moisture, share of pw_thr
+              "near_deg": 0.5,
+              "lat_max": -20.0}
+
+
+def storm_rain_tiers(r, pw_thr, normal, lats, res, cfg=None):
+    """0, 1 (severe storms with heavy rain possible) or 2 (intense rain, dangerous flash flooding)
+    per cell, from fine_grid.day's sr_* numbers. Land only (the climatology's normal is the mask)."""
+    c = dict(STORM_RAIN, **(cfg or {}))
+    if "sr_cape" not in r:
+        return np.zeros(r["rain"].shape, np.int8)
+    n = 2 * int(round(c["near_deg"] / res)) + 1
+    crain = ndimage.maximum_filter(np.nan_to_num(r["crain"]), size=n)
+    ok = ((r["sr_pw"] >= c["pw_frac"] * pw_thr) & (r["sr_cape"] >= c["cape"]) & (r["sr_cin"] >= c["cin"])
+          & (r["sr_dcape"] <= c["dcape"]) & (r["sr_r700"] >= c["r700"]) & (crain >= c["crain"])
+          & np.isfinite(normal) & (np.asarray(lats)[:, None] <= c["lat_max"]))
+    two = ok & (crain >= c["crain_2"]) & (r["sr_pw"] >= c["pw_frac_2"] * pw_thr)
+    return np.where(two, 2, np.where(ok, 1, 0)).astype(np.int8)
+
+
 class FineDays:
     """Hazard grids for the email's days from one model run."""
 
@@ -190,13 +235,14 @@ class FineDays:
             cat = np.where((cat == 1) & ~cond & ((hail >= 2) | (wind >= 1)), 2, cat)
             storms = (cat >= 3) | ((hail >= 2) & (cat >= 2)) | ((wind >= 1) & (cat >= 3))
             danger = storms & ((cat >= 4) | (hail >= 3) | ((wind >= 2) & (cat >= 3)) | ((r["stp"] >= 2) & (cat >= 3)))
+            flash = storm_rain_tiers(r, pw_thr, normal, self.lats, self.res, cfg.get("storm_rain"))
             self.days.append({
                 "date": date, "cat": cat, "hail": hail, "wind": wind, "wind_kmh": w, "gust": gust,
                 "rain": r["rain"], "rain72": rain72, "pw": r["pw"], "pw3": pw3, "pw_thr": pw_thr, "normal": normal,
                 "rain_tier": rt, "storms": storms, "storms_inner": danger, "stp": r["stp"],
-                "cape": r["mucape"], "shear": r["shear6"] * 1.94384,
+                "cape": r["mucape"], "shear": r["shear6"] * 1.94384, "flash": flash,
                 "fam": {"storms": storms.astype(np.int8) + danger, "rain": rt,
-                        "wind": tier_kmh(gust)},
+                        "wind": tier_kmh(gust), "flash": flash},
             })
 
     def day_index(self, date):
@@ -238,6 +284,8 @@ def patch_run(run, fine, step):
             rec["gust"] = round(float(np.percentile(sub(f["gust"]), 90)), 1)
             # rain tier: the level a fifth of the box reaches, so one wet cell is not an area
             rec["rain_risk"] = max([lvl for lvl in range(1, 5) if share(f["rain_tier"], lvl) >= 0.2], default=0)
+            # heavy-rain storms: the tier a sixth of the box reaches
+            rec["flash"] = max([lvl for lvl in (1, 2) if share(f["flash"], lvl) >= 0.15], default=0)
             rec["rain"] = round(float(np.percentile(sub(f["rain"]), 90)), 1)
             rec["pw"] = round(float(sub(f["pw"]).max()), 1)
             rec["pw_thr"] = round(float(np.median(sub(f["pw_thr"]))), 1)
@@ -258,6 +306,12 @@ def morning_rules(th):
     for lvl, lab in enumerate(labels, 1):
         rules.append({"id": "rainf_%d" % lvl, "label": lab, "level": lvl, "days": [1, 3],
                       "min_points": 2 if lvl <= 2 else 1, "when": [{"field": "rain_risk", "op": ">=", "value": lvl}]})
+    # Heavy-rain storms (storm_rain_tiers): the model's own ingredients, not the published map, so a
+    # storm day the outlook rates below MDT can still be flagged. Part of the storms family in the email.
+    for lvl, lab in ((1, "Severe storms with heavy rain (moist, unstable air)"),
+                     (2, "Severe storms with intense rain (flash flooding)")):
+        rules.append({"id": "flash_%d" % lvl, "label": lab, "level": lvl, "days": [1, 3],
+                      "min_points": 2, "when": [{"field": "flash", "op": ">=", "value": lvl}]})
     th["rules"] = rules
     return th
 
@@ -406,6 +460,13 @@ def item_support(it, fine, run_step):
         f = fine.days[k]["fam"][fam]
         hit |= (f >= 1) & near
         if fam == "storms":
+            # heavy-rain storm cells, for items a flash rule fired in; tier 2 is the inner ring even under
+            # a published map (Josh, 17 Dec: the 16 Dec storm "went very dangerous" on rain alone)
+            fl = fine.days[k]["fam"].get("flash")
+            if fl is not None and it.get("flash"):
+                hit |= (fl >= 1) & near
+                if it["flash"] >= 2:
+                    danger |= (fl >= 2) & near
             if not it.get("pub_known"):   # with Josh's published map for these days, only his HIGH is "very dangerous"
                 danger |= (f >= 2) & near
         elif lvl_in and lvl_in > 1:
