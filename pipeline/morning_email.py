@@ -430,7 +430,7 @@ def describe(it, run, places, labels):
 
     nearest = places.nearest(ranked[0][:2]) if ranked else None
     seen = it["first_seen"]
-    facts = [days_text(it["dates"]), TIER[it["level"]],
+    facts = [_when(it), TIER[it["level"]],
              "near " + ", ".join(towns[:3]) if towns else "remote, nearest town " + nearest if nearest else "remote",
              "flagged since %s" % _run_local(seen).strftime("%a %-d") if seen and seen < run["run_date"] else "new"]
     when = days_words(it["dates"])
@@ -590,18 +590,93 @@ def describe(it, run, places, labels):
         writer = general("Tropical cyclone (or Tropical low)")
         notes.append("A tropical system may affect %s %s. Check the Cyclone Centre track before writing." % (area, when))
 
-    writer += " %s to %s AWST." % (_awst(it["dates"][0], 0), _awst(it["dates"][-1], 1))
+    if not it.get("valid"):   # with valid times, they are on the facts line and in the Post Alert link
+        writer += " %s to %s AWST." % (_awst(it["dates"][0], 0), _awst(it["dates"][-1], 1))
     it["district"] = districts[0] if districts else ""
     it["notes"] = " ".join(notes)
     return head, " · ".join(facts), cond, writer, it["notes"]
 
 
 def _clock(t):
+    if not t.minute and t.hour in (0, 12):
+        return "midnight" if t.hour == 0 else "midday"
     return t.strftime("%-I:%M %p" if t.minute else "%-I %p").lower()
 
 
 def _run_local(iso):
     return dt.datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(PERTH)
+
+
+# Valid times for each item (Josh, 17 Dec 2026: "I'd like the times to be already pre-programmed in
+# ... right now it's just 8 a.m. to 8 a.m. and it'd be better if it was actually useful"). In the
+# area's own local time. Storms, rain and wind are timed from the model's hourly frames
+# (fine_areas.active_window); the rest, or when the model gives nothing to go by, get the hours
+# that hazard matters: Josh's own storm alerts mostly run early afternoon to late evening.
+STATE_TZ = {"WA": "Australia/Perth", "NT": "Australia/Darwin", "SA": "Australia/Adelaide",
+            "QLD": "Australia/Brisbane", "NSW": "Australia/Sydney", "ACT": "Australia/Sydney",
+            "VIC": "Australia/Melbourne", "TAS": "Australia/Hobart"}
+MIN_HOURS = 6          # a shorter model window is stretched at its end (Josh's own run 9-11 hours)
+LOCAL_HOURS = {        # (start hour on the first day, end hour on the last day, end on the next day?)
+    "storms": (13, 23, False), "fire": (9, 21, False), "frost": (21, 9, True),
+    "heat": (0, 0, True), "snow": (0, 0, True),
+}
+
+
+def item_zone(it, places):
+    """The time zone of the state most of the item's points are in."""
+    states = {}
+    for p in it["pts"]:
+        st = places.state(*p) if places else None
+        if st:
+            states[st] = states.get(st, 0) + 1
+    st = max(states, key=states.get) if states else "WA"
+    return ZoneInfo(STATE_TZ.get(st, "Australia/Perth"))
+
+
+def _at(date, hour, tz, days=0):
+    d = dt.date.fromisoformat(date) + dt.timedelta(days=days)
+    return dt.datetime(d.year, d.month, d.day, hour, tzinfo=tz)
+
+
+def valid_window(it, fine, places):
+    """{"from", "until": UTC datetimes, "tz", "how": "model" | "usual"}, set on the item as it["valid"]."""
+    tz = item_zone(it, places)
+    act = None
+    if fine is not None:
+        try:
+            import fine_areas
+            act = fine_areas.active_window(it, fine)
+        except Exception:
+            act = None
+    first, last = it["dates"][0], it["dates"][-1]
+    if act:
+        a = act[0].astimezone(tz).replace(minute=0, second=0, microsecond=0)
+        b = act[1].astimezone(tz)
+        b = b.replace(minute=0, second=0, microsecond=0) + (dt.timedelta(hours=1) if b.minute or b.second else dt.timedelta())
+        if b - a < dt.timedelta(hours=MIN_HOURS):
+            b = a + dt.timedelta(hours=MIN_HOURS)
+        how = "model"
+    elif it["fam"] in LOCAL_HOURS:
+        h0, h1, nxt = LOCAL_HOURS[it["fam"]]
+        a, b, how = _at(first, h0, tz), _at(last, h1, tz, 1 if nxt else 0), "usual"
+    else:   # cyclones and anything else: the model days
+        a = dt.datetime.fromisoformat(first).replace(tzinfo=dt.timezone.utc)
+        b = dt.datetime.fromisoformat(last).replace(tzinfo=dt.timezone.utc) + dt.timedelta(days=1)
+        how = "usual"
+    return {"from": a.astimezone(dt.timezone.utc), "until": b.astimezone(dt.timezone.utc), "tz": tz, "how": how}
+
+
+def valid_text(v):
+    """'Thu 18 Dec 1 pm to 11 pm AEST', or across days 'Thu 18 Dec 1 pm to Sat 20 Dec 11 pm AEDT'."""
+    a, b = v["from"].astimezone(v["tz"]), v["until"].astimezone(v["tz"])
+    same = a.date() == b.date() or (b - a <= dt.timedelta(hours=24) and b.hour <= 3 and b.minute == 0)
+    end = _clock(b) if same else "%s %s" % (b.strftime("%a %-d %b"), _clock(b))
+    return "%s %s to %s %s" % (a.strftime("%a %-d %b"), _clock(a), end, b.strftime("%Z"))
+
+
+def _when(it):
+    """The item's time for the severe watch map: its valid window, or its days."""
+    return valid_text(it["valid"]) if it.get("valid") else days_text(it["dates"])
 
 
 def _awst(date, end):
@@ -651,8 +726,11 @@ def alert_seed(run, it, head, key):
 
     v2 (20 Nov) carries the drawn outlines (fine_areas.outline) instead of the outlook's boxes:
     outer and inner as packed rings, hundredths of a degree, lon/lat, first point then steps."""
-    t0 = dt.datetime.fromisoformat(it["dates"][0]).replace(tzinfo=dt.timezone.utc)
-    t1 = dt.datetime.fromisoformat(it["dates"][-1]).replace(tzinfo=dt.timezone.utc) + dt.timedelta(days=1)
+    if it.get("valid"):   # valid_window: the area's own hours, not the model day
+        t0, t1 = it["valid"]["from"], it["valid"]["until"]
+    else:
+        t0 = dt.datetime.fromisoformat(it["dates"][0]).replace(tzinfo=dt.timezone.utc)
+        t1 = dt.datetime.fromisoformat(it["dates"][-1]).replace(tzinfo=dt.timezone.utc) + dt.timedelta(days=1)
     seed = {"key": "scan:%s:%s" % (run["run_date"], key),
             "type": "thunderstorm" if it["fam"] == "storms" else "general", "hazard": PAGE_HAZARD[it["fam"]],
             "tier": TIER[it["level"]].lower(), "title": head, "notes": it.get("notes", ""),
@@ -692,7 +770,7 @@ def map_fragment(run, entries):
             for d in it["dates"]:
                 if d in run["dates"][:DAYS]:
                     bits |= 1 << run["dates"].index(d)
-            out.append([n, it["fam"], it["level"], head, days_text(it["dates"]), bits, seed["outer"], seed["inner"],
+            out.append([n, it["fam"], it["level"], head, _when(it), bits, seed["outer"], seed["inner"],
                         {k: v for k, v in seed.items() if k not in ("v", "outer", "inner")}])
         run_local = _run_local(run["run_date"])
         return "#2." + _pack({
@@ -702,7 +780,7 @@ def map_fragment(run, entries):
     out = []
     for n, it, head, seed in entries:
         inner = {tuple(c[:2]) for c in seed["cells"] if c[2]}
-        out.append([n, it["fam"], it["level"], head, days_text(it["dates"]),
+        out.append([n, it["fam"], it["level"], head, _when(it),
                     [list(key_ll(k)) + [b, 1 if key_ll(k) in inner else 0] for k, b in sorted(_day_bits(run, it).items())],
                     {k: v for k, v in seed.items() if k not in ("v", "step", "cells")}])
     run_local = _run_local(run["run_date"])
@@ -779,6 +857,8 @@ def compose(run, th, events, districts, data_notes=(), fine=None):
     if drawn:
         items, hidden = settle_tiny(items, fine, run)
         items.sort(key=lambda it: (-it["level"], -it["n_pc"], ORDER.index(it["fam"]), -len(it["pts"])))
+    for it in items:   # valid times, from the model where it can say (needs the fine grid's cells)
+        it["valid"] = valid_window(it, fine if drawn else None, places)
     worth = [it for it in items if is_main(it)]
     main, rest = worth[:MAX_ITEMS], worth[MAX_ITEMS:] + [it for it in items if not is_main(it)]
     # The ten that matter most, then shown day by day (an item over several days sits under its first),
@@ -821,7 +901,7 @@ def compose(run, th, events, districts, data_notes=(), fine=None):
         body += ["Also on the map: %d smaller area%s, shown lighter with dashed edges." % (len(rest), "" if len(rest) == 1 else "s"), ""]
     if hidden:
         body += ["Hidden: %d speck%s of one or two model points, away from the capitals and big cities." % (hidden, "" if hidden == 1 else "s"), ""]
-    body.append("Model days run 8 am to 8 am AWST. Automatic detection from the raw model run, not a forecast. Nothing has gone to members.")
+    body.append("Times are each area's local time, from the model's hourly frames where it can tell. Model days run 8 am to 8 am AWST. Automatic detection from the raw model run, not a forecast. Nothing has gone to members.")
     notes = [n for n in data_notes if n]
     if notes:
         body.append("Data: " + " · ".join(notes))
