@@ -13,7 +13,8 @@ on Josh's phone and laptop, then the zoomable map on his Mac (severemap/), which
 
 Runs inside the alert scan (alert-scan.yml), straight after the 3:52 am AWST model run, so it lands
 between about 4 and 4:45 am Perth time. It takes the scan's events for model days 1-3, merges the
-same hazard in the same area across those days into one item, ranks the items, and writes for each
+same hazard in the same area across those days into one item (storms: one item per day, 17 Dec 2026),
+ranks the items, lists the top ten day by day, and writes for each
 a headline, when / tier / where, the conditions, one line for the Post Alert writer (alert type,
 area, valid times in AWST, which the page's date boxes take) and notes to paste into "Your notes
 for Claude". The notes leave out index names (SCP, DCAPE...) because the writer copies the notes'
@@ -56,6 +57,10 @@ MAC_MAP_URL = "http://localhost:8419/"
 DAYS = 3
 MERGE_DEG = 1.5      # the same hazard within ~150 km, any of the 3 days, is the same item
 MAX_SPAN_DEG = 6.0   # ...unless that would make the item wider than ~600 km
+# Storm risk is never merged across days: each day's storms are their own items, and the email reads
+# day by day (Josh, 17 Dec 2026: "can we do storm risk day by day from now on?"). Rain, fire, heat and
+# the rest still merge across the 3 days.
+DAY_BY_DAY = {"storms"}
 MAX_ITEMS = 10
 PC_RADIUS_DEG = 0.45  # postcodes "near" an item: centre within ~50 km of a firing point (proposals.py)
 TIER = {1: "Minor", 2: "Moderate", 3: "Significant", 4: "Major"}
@@ -258,8 +263,13 @@ def family_level(ev, fam, levels):
     return max(levels[r] for r in ev["rules"] if FAMILY.get(r.split("_")[0]) == fam)
 
 
+def _same_day_rule(fam, a, b):
+    """True when two parts of family fam may share an item as far as their days go."""
+    return fam not in DAY_BY_DAY or a == b
+
+
 def build_items(events, th, places=None):
-    """Merge the scan's day 1-3 events into one item per hazard family per area."""
+    """Merge the scan's day 1-3 events into one item per hazard family per area (storms: per day too)."""
     levels = {r["id"]: r["level"] for r in th["rules"]}
     parts = []
     for ev in events:
@@ -275,7 +285,7 @@ def build_items(events, th, places=None):
     groups = []
     for p in parts:
         for g in groups:
-            if g[0]["fam"] != p["fam"]:
+            if g[0]["fam"] != p["fam"] or not _same_day_rule(p["fam"], g[0]["ev"]["date"], p["ev"]["date"]):
                 continue
             allp = [q for x in g for q in x["pts"]] + p["pts"]
             span = max(max(q[0] for q in allp) - min(q[0] for q in allp), max(q[1] for q in allp) - min(q[1] for q in allp))
@@ -725,7 +735,7 @@ def settle_tiny(items, fine, run):
         if not it["tiny"]:
             kept.append(it)
             continue
-        host = min((b for b in big if b["fam"] == it["fam"]), default=None,
+        host = min((b for b in big if b["fam"] == it["fam"] and _same_day_rule(it["fam"], b["dates"], it["dates"])), default=None,
                    key=lambda b: min(math.hypot(a[0] - c[0], a[1] - c[1]) for a in b["pts"] for c in it["pts"]))
         if host and min(math.hypot(a[0] - c[0], a[1] - c[1]) for a in host["pts"] for c in it["pts"]) <= F.TINY_MERGE_DEG:
             host["events"] += it["events"]
@@ -771,13 +781,18 @@ def compose(run, th, events, districts, data_notes=(), fine=None):
         items.sort(key=lambda it: (-it["level"], -it["n_pc"], ORDER.index(it["fam"]), -len(it["pts"])))
     worth = [it for it in items if is_main(it)]
     main, rest = worth[:MAX_ITEMS], worth[MAX_ITEMS:] + [it for it in items if not is_main(it)]
+    # The ten that matter most, then shown day by day (an item over several days sits under its first),
+    # keeping their rank within each day. The subject still names the one that matters most.
+    top = main[0] if main else None
+    main = sorted(main, key=lambda it: it["dates"][0])
     run_local = _run_local(run["run_date"])
     first, last = run["dates"][0], run["dates"][min(DAYS, len(run["dates"])) - 1]
     described = [(it,) + describe(it, run, places, labels) for it in main]
     seen = {}
-    for d in described:
-        seen[d[1]] = seen.get(d[1], 0) + 1
-    heads = [head + (" (%s)" % it["district"] if seen[head] > 1 and it["district"] else "")  # two "north-west QLD": say which
+    for d in described:   # the same headline twice on one day: say which district (days have their own headings)
+        seen[(d[0]["dates"][0], d[1])] = seen.get((d[0]["dates"][0], d[1]), 0) + 1
+    heads = [head + (" (%s)" % it["district"] if seen[(it["dates"][0], head)] > 1 and it["district"]
+                     and it["district"].lower() not in head.lower() else "")
              for it, head, *_ in described]
     others = [(0, it, describe(it, run, places, labels)[0]) for it in rest]
     if drawn:
@@ -793,7 +808,11 @@ def compose(run, th, events, districts, data_notes=(), fine=None):
         body.append("Map: " + MAP_URL + frag)
         body.append("Mac map: " + MAC_MAP_URL + frag)
     body.append("")
+    day = None
     for n, ((it, _, facts, cond, writer, notes), head, seed) in enumerate(zip(described, heads, seeds), 1):
+        if it["dates"][0] != day:
+            day = it["dates"][0]
+            body += [dt.date.fromisoformat(day).strftime("%A %-d %B").upper(), ""]
         body += ["%d. %s" % (n, head), "   " + facts, "   " + cond, "   " + writer, "   Notes: " + notes,
                  "   Post Alert: " + post_alert_link(seed), ""]
     if not main:
@@ -808,7 +827,8 @@ def compose(run, th, events, districts, data_notes=(), fine=None):
         body.append("Data: " + " · ".join(notes))
     if heads:
         more = len(heads) - 1 + len(rest)
-        subject = "3-day severe watch: %s%s" % (heads[0], " (+%d more)" % more if more else "")
+        lead = heads[main.index(top)]
+        subject = "3-day severe watch: %s, %s%s" % (lead, days_words(top["dates"]), " (+%d more)" % more if more else "")
     else:
         subject = "3-day severe watch: nothing at SWPA level"
     return subject, "\n".join(body)
@@ -831,6 +851,9 @@ def to_html(text):
             out.append("<div>&nbsp;</div>")
         elif re.match(r"\d+\. ", line):
             out.append("<div><b>%s</b></div>" % html.escape(line))
+        elif re.match(r"[A-Z]+DAY \d+ [A-Z]+$", line):   # a day heading
+            out.append('<div style="margin-top:6px;padding-bottom:2px;border-bottom:1px solid #d5dbe3;'
+                       'font-weight:700;letter-spacing:.04em;color:#2b5f8e">%s</div>' % html.escape(line))
         else:
             indent = len(line) - len(line.lstrip(" "))
             out.append('<div style="margin-left:%dpx">%s</div>' % (indent * 6, html.escape(line.strip())))

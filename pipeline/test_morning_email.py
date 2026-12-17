@@ -48,11 +48,20 @@ REAL_DISTRICTS = alert_scan.Districts(alert_scan.DISTRICTS)
 
 class MorningEmailTest(unittest.TestCase):
     def test_same_area_over_three_days_is_one_item(self):
-        evs = [event(d, [(-30.0, 146.0), (-30.7, 146.0)], ["storms_minor", "wind_mod"]) for d in DATES[:3]]
+        evs = [event(d, [(-30.0, 146.0), (-30.7, 146.0)], ["rain3_minor"]) for d in DATES[:3]]
         items = M.build_items(evs, TH)
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["dates"], DATES[:3])
-        self.assertEqual(items[0]["level"], 2)
+        self.assertEqual(items[0]["level"], 1)
+
+    def test_storms_are_one_item_per_day(self):
+        # Josh, 17 Dec 2026: "can we do storm risk day by day from now on?"
+        evs = [event(d, [(-30.0, 146.0), (-30.7, 146.0)], ["storms_minor", "wind_mod"]) for d in DATES[:3]]
+        items = M.build_items(evs, TH)
+        self.assertEqual(len(items), 3)
+        self.assertEqual(sorted(it["dates"][0] for it in items), DATES[:3])
+        for it in items:
+            self.assertEqual((it["fam"], len(it["dates"]), it["level"]), ("storms", 1, 2))
 
     def test_very_dangerous_comes_from_the_published_high_not_the_model_wind_tier(self):
         # The model puts wind tier 2 on both points; Josh's published map has HIGH on one only.
@@ -107,6 +116,20 @@ class MorningEmailTest(unittest.TestCase):
         item = body.split("\n1. ")[1].split("\n\n")[0]
         self.assertEqual(len(item.split("\n")), 6)  # Josh: the first email was "way too long"
 
+    def test_email_reads_day_by_day_and_the_subject_names_the_biggest(self):
+        nsw = [(-30.0, 146.0), (-30.7, 146.0), (-30.0, 146.7)]
+        qld = [(-20.0, 139.0), (-20.7, 139.0), (-20.0, 139.7)]
+        run = run_with({p: [rec(cape=2500, shear=40, wind=2, cat=3, rain=12)] * 4 for p in nsw + qld})
+        evs = [event(DATES[0], qld, ["storms_minor"]), event(DATES[2], nsw, ["storms_minor", "wind_mod"])]
+        subject, body = M.compose(run, TH, evs, REAL_DISTRICTS, [])
+        self.assertRegex(subject, r"^3-day severe watch: Severe storms possible in western NSW, Saturday \(\+1 more\)$")
+        thu, sat = body.index("\nTHURSDAY 19 NOVEMBER\n"), body.index("\nSATURDAY 21 NOVEMBER\n")
+        self.assertLess(thu, sat)                                   # days in order...
+        self.assertLess(thu, body.index("1. Severe storms possible in north-west QLD"))
+        self.assertLess(sat, body.index("2. Severe storms possible in western NSW"))  # ...numbered in that order
+        self.assertNotIn("FRIDAY", body)                            # no heading for a day with nothing
+        self.assertIn('color:#2b5f8e">SATURDAY 21 NOVEMBER</div>', M.to_html(body))
+
     def test_heavy_rain_storms_are_storm_items_with_rain_first(self):
         # Josh, 17 Dec: a storm over Ipswich "produced intense rainfall and actually went very dangerous"
         th = {"rules": TH["rules"] + [{"id": "flash_1", "level": 1, "label": "Severe storms with heavy rain"},
@@ -160,7 +183,8 @@ class MorningEmailTest(unittest.TestCase):
         data = self._unpack(link, "#2.")
         self.assertEqual(data["days"], ["Thu 19", "Fri 20", "Sat 21"])
         n, fam, level, head, when, bits, outer, inner, seed = data["i"][0]
-        self.assertEqual((n, fam, level, head, bits), (1, "storms", 2, "Severe storms possible in western NSW", 0b101))
+        # day 3 only: the one-point day 1 storm speck no longer joins it (storms are day by day) and is hidden
+        self.assertEqual((n, fam, level, head, bits), (1, "storms", 2, "Severe storms possible in western NSW", 0b100))
         ring = F.unpack_rings(outer)[0]
         self.assertTrue(24 <= len(ring) <= 64)  # smooth, about as many points as Josh's own outlines
         for lat, lon in pts:  # the outlook's boxes sit inside the outline, with a margin
