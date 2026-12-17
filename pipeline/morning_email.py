@@ -667,8 +667,14 @@ def valid_window(it, fine, places):
 
 
 def valid_text(v):
-    """'Thu 18 Dec 1 pm to 11 pm AEST', or across days 'Thu 18 Dec 1 pm to Sat 20 Dec 11 pm AEDT'."""
+    """'Thu 18 Dec 1 pm to 11 pm AEST', or across days 'Thu 18 Dec 1 pm to Sat 20 Dec 11 pm AEDT'.
+    Whole local days (heat, snow) read 'Sun 20 Dec, all day AWST' or 'Sun 20 Dec to Mon 21 Dec, all day AWST'
+    (Josh, 18 Dec 2026: 'midnight to midnight' read oddly)."""
     a, b = v["from"].astimezone(v["tz"]), v["until"].astimezone(v["tz"])
+    if b > a and (a.hour, a.minute, b.hour, b.minute) == (0, 0, 0, 0):
+        last = (b - dt.timedelta(days=1)).strftime("%a %-d %b")
+        first = a.strftime("%a %-d %b")
+        return "%s, all day %s" % (first if first == last else "%s to %s" % (first, last), b.strftime("%Z"))
     same = a.date() == b.date() or (b - a <= dt.timedelta(hours=24) and b.hour <= 3 and b.minute == 0)
     end = _clock(b) if same else "%s %s" % (b.strftime("%a %-d %b"), _clock(b))
     return "%s %s to %s %s" % (a.strftime("%a %-d %b"), _clock(a), end, b.strftime("%Z"))
