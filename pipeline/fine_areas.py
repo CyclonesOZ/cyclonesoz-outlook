@@ -437,6 +437,68 @@ def km2(n_cells, res, lat):
     return n_cells * (res * 111.2) ** 2 * math.cos(math.radians(lat))
 
 
+# When an item's hazard is going on, from the model's own hourly frames (hourly to +90 h, then
+# 3-hourly), so a draft opens with useful valid times instead of the model day's 8 am to 8 am AWST
+# (Josh, 17 Dec 2026: "I'd like the times to be already pre-programmed in ... right now it's just
+# 8 a.m. to 8 a.m. and it'd be better if it was actually useful"). Storms: convective rain; rain:
+# all rain; wind: gusts (toned down like the rest of the scan's wind). A step counts when at least
+# ACTIVE_MIN cells, or ACTIVE_SHARE of the item's cells, reach the bar.
+ACTIVE_FIELD = {"storms": "cp", "rain": "tp", "wind": "gust"}
+ACTIVE_BAR = {"storms": 1.0, "rain": 1.0, "wind": 80.0}   # mm/h, mm/h, km/h
+ACTIVE_MIN, ACTIVE_SHARE = 3, 0.03
+# One day (storms are one item a day): the unbroken burst round the busiest step, where at least half
+# as many cells are going. Over a big area weak storms go on somewhere all night (17 Dec: 12 pm to
+# 10 am for the Maranoa), which is no use as an alert time. Several days (rain, wind): first to last
+# step with at least 30% of the busiest step's cells.
+ACTIVE_OF_PEAK = {1: 0.5, 2: 0.3}
+# ECMWF's storms peak a little early and real storms linger: storms run 3 hours past the model's burst.
+ACTIVE_END_PAD_H = {"storms": 3, "rain": 0, "wind": 0}
+
+
+def active_window(it, fine):
+    """(start, end) as UTC datetimes: the first and last model step on the item's days when its
+    hazard is going on over its cells; None when the fine grid has nothing to time it by."""
+    import datetime as dt
+    fam, sup = it["fam"], it.get("support")
+    if fine is None or fam not in ACTIVE_FIELD or not sup or not sup.get("cells"):
+        return None
+    mrun, field = fine.run, ACTIVE_FIELD[fam]
+    if not mrun.has(field):
+        return None
+    ij = [fine.ij(la, lo) for la, lo in sup["cells"]]
+    I, J = np.array([a for a, _ in ij]), np.array([b for _, b in ij])
+    counts = []   # (step start, step end, cells at the bar)
+    for date in it["dates"]:
+        steps, s0 = mrun.day_steps(field, dt.date.fromisoformat(date))
+        prev = s0
+        for s in steps:
+            if field == "gust":
+                v = mrun.frame(field, s)[I, J] * 3.6 / fine.gust_k
+            else:
+                v = (mrun.acc(field, s)[I, J] - mrun.acc(field, prev)[I, J]) / max(1, s - prev)
+            counts.append((prev, s, int(np.count_nonzero(np.nan_to_num(v) >= ACTIVE_BAR[fam]))))
+            prev = s
+    if not counts:
+        return None
+    peak = max(range(len(counts)), key=lambda k: counts[k][2])
+    one_day = len(it["dates"]) == 1
+    need = max(ACTIVE_MIN, ACTIVE_SHARE * len(I), ACTIVE_OF_PEAK[1 if one_day else 2] * counts[peak][2])
+    if counts[peak][2] < need:
+        return None
+    if one_day:
+        lo = hi = peak
+        while lo > 0 and counts[lo - 1][2] >= need:
+            lo -= 1
+        while hi < len(counts) - 1 and counts[hi + 1][2] >= need:
+            hi += 1
+        start, end = counts[lo][0], counts[hi][1]
+    else:
+        on = [(a, b) for a, b, c in counts if c >= need]
+        start, end = on[0][0], on[-1][1]
+    return (mrun.run + dt.timedelta(hours=start),
+            mrun.run + dt.timedelta(hours=end + ACTIVE_END_PAD_H.get(fam, 0)))
+
+
 def item_support(it, fine, run_step):
     """Model cells (lat, lon) carrying the item's hazard on its days, near its outlook points, and
     those carrying the dangerous tier. Falls back to the outlook's own boxes when the fine grid has

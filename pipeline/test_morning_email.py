@@ -108,7 +108,8 @@ class MorningEmailTest(unittest.TestCase):
         self.assertIn("Severe storms possible in western NSW", subject)
         self.assertIn("\n1. Severe storms possible in western NSW\n", body)
         self.assertIn("Writer: Severe thunderstorms · Moderate.", body)
-        self.assertIn("Fri 20 Nov 8 am to Sat 21 Nov 8 am AWST.", body)
+        # no model frames here, so the usual storm hours, in western NSW's own time (Josh, 17 Dec)
+        self.assertIn("   Fri 20 Nov 1 pm to 11 pm AEDT · Moderate", body)
         notes = body.split("Notes: ")[1].split("\n")[0]
         self.assertIn("destructive wind gusts of 125 km/h or more", notes)
         for jargon in ("SCP", "DCAPE", "SHIP", "STP"):  # the writer would copy these into member text
@@ -129,6 +130,42 @@ class MorningEmailTest(unittest.TestCase):
         self.assertLess(sat, body.index("2. Severe storms possible in western NSW"))  # ...numbered in that order
         self.assertNotIn("FRIDAY", body)                            # no heading for a day with nothing
         self.assertIn('color:#2b5f8e">SATURDAY 21 NOVEMBER</div>', M.to_html(body))
+
+    def test_valid_times_are_local_and_useful(self):
+        # Josh, 17 Dec 2026: "right now it's just 8 a.m. to 8 a.m. and it'd be better if it was actually useful"
+        places = M.Places(REAL_DISTRICTS)
+        item = lambda fam, pts, dates: {"fam": fam, "pts": pts, "dates": dates}
+        perth, bris = [(-31.9, 115.9)], [(-27.5, 153.0)]
+        v = M.valid_window(item("storms", bris, ["2026-12-18"]), None, places)
+        self.assertEqual(M.valid_text(v), "Fri 18 Dec 1 pm to 11 pm AEST")         # Queensland: no daylight saving
+        v = M.valid_window(item("frost", perth, ["2026-07-10"]), None, places)
+        self.assertEqual(M.valid_text(v), "Fri 10 Jul 9 pm to Sat 11 Jul 9 am AWST")  # the night into the frosty morning
+        v = M.valid_window(item("fire", perth, ["2026-12-18", "2026-12-19"]), None, places)
+        self.assertEqual(M.valid_text(v), "Fri 18 Dec 9 am to Sat 19 Dec 9 pm AWST")
+        v = M.valid_window(item("tc", perth, ["2026-12-18"]), None, places)     # cyclones keep the model day
+        self.assertEqual((v["from"].isoformat(), v["until"].isoformat()), ("2026-12-18T00:00:00+00:00", "2026-12-19T00:00:00+00:00"))
+
+    @unittest.skipUnless(HAVE_NUMPY, "the model timing needs numpy")
+    def test_model_timing_follows_the_storms(self):
+        import numpy as np
+        import fine_areas as F
+
+        class Run:   # convective rain over the cells from 05Z to 09Z only, hourly steps
+            run = dt.datetime(2026, 12, 17, 12, tzinfo=dt.timezone.utc)
+            def has(self, f): return True
+            def day_steps(self, f, day): return list(range(13, 37)), 12          # 18 Dec 00Z to 24Z
+            def acc(self, f, s): return np.full((4, 4), sum(3.0 for h in range(13, s + 1) if 17 < h <= 21))
+            def frame(self, f, s): return self.acc(f, s)
+
+        class Fine:
+            run, gust_k = Run(), 1.3
+            def ij(self, la, lo): return (0, 0) if la > -27.4 else (1, 1)
+        it = {"fam": "storms", "pts": [(-27.5, 153.0)], "dates": ["2026-12-18"],
+              "support": {"cells": [(-27.3, 153.0)] * 3 + [(-27.5, 153.0)] * 3}}
+        a, b = F.active_window(it, Fine())
+        self.assertEqual((a.isoformat(), b.isoformat()), ("2026-12-18T05:00:00+00:00", "2026-12-18T12:00:00+00:00"))  # +3 h
+        v = M.valid_window(it, Fine(), M.Places(REAL_DISTRICTS))
+        self.assertEqual(M.valid_text(v), "Fri 18 Dec 3 pm to 10 pm AEST")   # 4 model hours, plus 3
 
     def test_heavy_rain_storms_are_storm_items_with_rain_first(self):
         # Josh, 17 Dec: a storm over Ipswich "produced intense rainfall and actually went very dangerous"
@@ -220,7 +257,7 @@ class MorningEmailTest(unittest.TestCase):
         s = self._unpack(link, "#seed=1.")
         self.assertEqual((s["v"], s["type"], s["hazard"], s["tier"]), (2, "thunderstorm", "severe_thunderstorms", "moderate"))
         self.assertEqual(s["title"], "Severe storms possible in western NSW")
-        self.assertEqual((s["from"], s["until"]), ("2026-11-20T00:00:00Z", "2026-11-21T00:00:00Z"))  # Fri 8 am to Sat 8 am AWST
+        self.assertEqual((s["from"], s["until"]), ("2026-11-20T02:00:00Z", "2026-11-20T12:00:00Z"))  # Fri 1 pm to 11 pm AEDT
         self.assertIn("destructive wind gusts", s["notes"])
         outer, inner = F.unpack_rings(s["outer"]), F.unpack_rings(s["inner"])
         self.assertEqual((len(outer), len(inner)), (1, 1))
