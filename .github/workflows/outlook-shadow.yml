@@ -76,8 +76,16 @@ jobs:
         timeout-minutes: 15
         run: Rscript -e 'install.packages(c("thunder","jsonlite")); if (!requireNamespace("thunder", quietly=TRUE)) stop("thunder failed to install")'
 
+      # The live build's rain layers need these. Without them the shadow skipped both layers and its
+      # Excessive Rainfall could never match (27 Dec 2026). Same versions as daily-outlook.yml.
+      - name: Python libraries for the rain layers
+        run: python3 -m pip install --quiet --break-system-packages numpy==2.2.6 pillow==11.3.0 scipy==1.15.3
+
       - name: Build outlook from the self-hosted copy
         env:
+          # read-only key for our ECMWF grids, as in the live build; sent as a header, never printed
+          MODEL_GATE_KEY: ${{ secrets.MODEL_GATE_KEY }}
+          MODEL_CACHE_DIR: ${{ runner.temp }}/models
           OPENMETEO_KEY: ${{ secrets.OM_SELF_KEY }}
           OM_HOST_OVERRIDE: ${{ vars.OM_SELF_HOST }}
           OUTLOOK_SHADOW: "1"
