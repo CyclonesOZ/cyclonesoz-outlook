@@ -572,7 +572,12 @@
   // cyclone crossing puts them on two or three coastal points with only drier ground inland, so the
   // stricter inner proportions and the two-point rule hid a High at Cooktown under a Slight. Tiers
   // stay nested: a higher tier's points are a subset of the one below, at the same proportion.
-  function tierShare(hz,ti){ return TIER_T[hz==='flood'?0:Math.min(ti,TIER_T.length-1)]; }
+  // Large hail draws at the outer proportion too (Josh, 27 Dec 2026: "chuck large hail back on as well
+  // as a risk area"). The layer was never off, but Large needs peak-hour SHIP 1.5, so its points are
+  // scattered inside a Small area and the inner proportion smoothed most of them away: of 74 day maps
+  // since 8 Oct with two or more Large points, 32 drew a Large area. It still needs two points. Very
+  // large keeps the strict rule.
+  function tierShare(hz,ti){ return TIER_T[(hz==='flood'||(hz==='hail'&&ti===1))?0:Math.min(ti,TIER_T.length-1)]; }
   function tierMinPoints(hz,ti){ return hz==='flood'&&ti>0?1:MIN_TIER_POINTS; }
   function dropIsolated(feat,qpts,minPts){
     if(!feat) return null;
