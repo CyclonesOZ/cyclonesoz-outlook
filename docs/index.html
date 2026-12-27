@@ -1110,14 +1110,14 @@
 
   // ---- frame data ----
   function loadFrameIndex(){
-    return fetch('./archive/frames/index.json?_='+Date.now())
+    return fetch(FRAME_BASE+'index.json?_='+Date.now())
       .then(function(r){ return r.ok?r.json():null; })
       .then(function(j){ FRAME_META=j; return j; })
       .catch(function(){ FRAME_META=null; return null; });
   }
   function ensureFrameDay(d){                       // d is 1-based, matching the file name
     if(FRAMES[d]) return Promise.resolve(FRAMES[d]);
-    return fetch('./archive/frames/d'+d+'.json?_='+Date.now())
+    return fetch(FRAME_BASE+'d'+d+'.json?_='+Date.now())
       .then(function(r){ if(!r.ok) throw new Error('no frames for day '+d); return r.json(); })
       .then(function(j){ FRAMES[d]=j; return j; });
   }
@@ -1245,6 +1245,33 @@
   }
   function setErr(m){document.getElementById('loadmsg').innerHTML='<span class="err">'+m+'</span>';}
 
+  // Which run "Today (live)" is (Josh, 27 Dec 2026: "If by 8 AM I haven't manually updated it, then
+  // just set it to whatever the automatic update was going to show"). Every night's build lays the last
+  // published edits over the new model run (docs/outlook.json) and keeps that run untouched beside it
+  // (docs/archive/raw/). From 8 am AWST, if nothing has been published that day, the untouched run is
+  // the one shown; publishing later the same day puts the edited one straight back. Nothing is
+  // overwritten. The day turns over at 8 am, not midnight, so the old edits cannot come back overnight.
+  // 8 am AWST is 00Z, so "the last day whose 8 am has passed" is simply the UTC date.
+  // The app repo has the same rule (src/lib/outlookSource.js): change both.
+  var FRAME_BASE='./archive/frames/';
+  function useModelRun(o,now){
+    var at=o&&o.manual?Date.parse(o.manual.published_at):NaN;
+    if(isNaN(at)) return false;                                        // no edits on it
+    var day=new Date(now).toISOString().slice(0,10);
+    var published=new Date(at+8*3600000).toISOString().slice(0,10);    // the AWST date it was published on
+    var run=String((o.dates||[])[0]||day);                             // a missed build leaves an older run:
+    return published<(run<day?run:day);                                // edits made on that run's day still stand
+  }
+  function loadLive(){
+    var bust='?_='+Date.now();
+    FRAME_BASE='./archive/frames/';
+    return loadRunData('./outlook.json'+bust).then(function(o){
+      if(!useModelRun(o,Date.now())) return o;
+      return loadRunData('./archive/raw/outlook.json'+bust).then(function(r){ FRAME_BASE='./archive/raw/frames/'; return r; })
+        .catch(function(){ return loadRunData('./outlook.json'+bust); });
+    });
+  }
+
   // loads one run's outlook.json (either the live file or an archived past date) into the shared
   // GRID/results/DAYS state that every plane reads from. featureCache MUST be cleared here: its
   // keys are only hz+day, not which run they came from, so a stale entry would otherwise leak a
@@ -1297,9 +1324,8 @@
       sel.value='live';
       sel.onchange=function(){
         var v=sel.value, isLive=(v==='live');
-        var url=isLive?('./outlook.json?_='+Date.now()):('./archive/'+v+'.json');
         document.getElementById('load').style.display='flex';
-        loadRunData(url).then(function(){
+        (isLive?loadLive():loadRunData('./archive/'+v+'.json')).then(function(){
           isLiveRun=isLive;
           if(!isLive) viewMode='daily';
           syncViewToggle();
@@ -1311,7 +1337,7 @@
           // that run's file is missing (e.g. pruned since the index was fetched) -- fall back
           // to live quietly rather than leaving the page on a broken/partial state
           sel.value='live';
-          loadRunData('./outlook.json?_='+Date.now()).then(function(){
+          loadLive().then(function(){
             isLiveRun=true;
             syncViewToggle(); buildDayStrip(); refreshAll(false); syncRunBanner(true,'');
             document.getElementById('load').style.display='none';
@@ -1327,7 +1353,7 @@
   ]).then(function(res){
     LAND=smoothGeoJSON(res[0],2); DISTRICTS=res[1]; // real BOM forecast district boundaries -- already properly detailed, don't Chaikin-smooth them like the crude coastline
     bounds();
-    return loadRunData('./outlook.json?_='+Date.now());
+    return loadLive();
   }).then(function(){
     return loadFrameIndex();
   }).then(function(){

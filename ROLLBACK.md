@@ -380,3 +380,13 @@ raises the `flood` tier on days 1-4 (never lowers it) and marks the run with `ra
 point-day it reaches with `rmax` and `rchance`. `docs/index.html` draws small Moderate and High rain
 areas (`tierShare`, `tierMinPoints`). **To go back:** delete the `rain_total_layer.py` block in
 `build_outlook.R`; the next run is the old behaviour. The viewer change is separate and can stay.
+
+## 15. The model run takes over at 8 am AWST, 27 Dec 2026
+
+**Why.** Josh: "If by 8 AM I haven't manually updated it, then just set it to whatever the automatic
+update was going to show." Old edits were being carried forward for up to 8 days.
+
+**What changed.** Only which file the viewer reads (`loadLive` and `useModelRun` in `docs/index.html`).
+From 8 am AWST, with nothing published that day, it shows `docs/archive/raw/`. A publish later that day
+wins again. The nightly carry-forward, the edits and the edit room are untouched. The app repo has the
+same rule for its own readers. **To go back:** make `useModelRun` return false.
