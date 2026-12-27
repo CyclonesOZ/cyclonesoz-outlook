@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T20:06:46Z",
+ "generated": "2026-12-27T02:23:11Z",
  "verifies": "HEAVY-RAIN occurrence under each forecast category, from the radar 24 h total. NOT hail, wind or tornado, and it cannot separate frontal from convective rain.",
  "definitions": {
   "wet": "share of the cell over 1 mm >= 0.1",
