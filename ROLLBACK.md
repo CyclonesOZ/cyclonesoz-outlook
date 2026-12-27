@@ -368,3 +368,13 @@ in `daily-outlook.yml` and `alert-scan.yml`, then delete the shadow workflow. **
 point: remove those two lines (or the `OM_HOST_OVERRIDE` line alone, with `OPENMETEO_KEY` back on
 the paid secret), and the next run uses the paid endpoint again. Historical reconstructions always
 use Open-Meteo's own historical-forecast host; the self-hosted copy keeps only the last 3 days.
+
+## 15. The model run takes over at 8 am AWST, 27 Dec 2026
+
+**Why.** Josh: "If by 8 AM I haven't manually updated it, then just set it to whatever the automatic
+update was going to show." Old edits were being carried forward for up to 8 days.
+
+**What changed.** Only which file the viewer reads (`loadLive` and `useModelRun` in `docs/index.html`).
+From 8 am AWST, with nothing published that day, it shows `docs/archive/raw/`. A publish later that day
+wins again. The nightly carry-forward, the edits and the edit room are untouched. The app repo has the
+same rule for its own readers. **To go back:** make `useModelRun` return false.
