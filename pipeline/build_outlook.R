@@ -1416,6 +1416,18 @@ if (ENABLE_FRAMES && is.null(HIST_DATE)) {
              file.path(FRAME_DIR, "index.json"), auto_unbox=TRUE)
 }
 
+# Rainfall totals on the Excessive Rainfall layer, days 1-4 (Josh, 27 Dec 2026, Tropical Low 04U: "it
+# should actually be showing a moderate risk or even a high risk up in through far northern
+# Queensland"). flood_cat() above reads one 25 km cell at each point, and no point sits on the coast at
+# Cooktown, so 400 mm a day there never showed. pipeline/rain_total_layer.py reads every cell of our
+# ECMWF grids and the ensemble's chance of the same totals. First, so the storm layer below and the raw
+# copy build on it. It never fails the build: without the grids it says why and changes nothing.
+if (is.null(HIST_DATE)) {
+  tres <- tryCatch(system2("python3", c("pipeline/rain_total_layer.py", OUT, FRAME_DIR), stdout=TRUE, stderr=TRUE),
+                   error=function(e) paste("rain-total layer skipped:", conditionMessage(e)))
+  cat(paste(tres, collapse="\n"), "\n")
+}
+
 # Heavy-rain storms on the Excessive Rainfall layer, days 1-3 south of the Tropic (Josh, 17 Dec 2026:
 # "yesterday should have flagged a heavy rainfall risk through southeast Queensland"). flood_cat()
 # above needs 60 mm a day or 40 mm an hour there and almost never fires; pipeline/storm_rain_layer.py
