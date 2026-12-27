@@ -369,6 +369,18 @@ point: remove those two lines (or the `OM_HOST_OVERRIDE` line alone, with `OPENM
 the paid secret), and the next run uses the paid endpoint again. Historical reconstructions always
 use Open-Meteo's own historical-forecast host; the self-hosted copy keeps only the last 3 days.
 
+## 14. Rainfall totals from every model cell and the ensemble, 27 Dec 2026
+
+**Why.** Tropical Low 04U: the outlook showed nothing on the far north Queensland coast for Monday 28
+Dec. Each point read one 25 km cell and no point sits on the coast at Cooktown, so the rain fell
+between the points.
+
+**What changed.** `build_outlook.R` runs `pipeline/rain_total_layer.py` before the storm-rain layer. It
+raises the `flood` tier on days 1-4 (never lowers it) and marks the run with `rain_totals`, and each
+point-day it reaches with `rmax` and `rchance`. `docs/index.html` draws small Moderate and High rain
+areas (`tierShare`, `tierMinPoints`). **To go back:** delete the `rain_total_layer.py` block in
+`build_outlook.R`; the next run is the old behaviour. The viewer change is separate and can stay.
+
 ## 15. The model run takes over at 8 am AWST, 27 Dec 2026
 
 **Why.** Josh: "If by 8 AM I haven't manually updated it, then just set it to whatever the automatic
