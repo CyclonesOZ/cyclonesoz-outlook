@@ -294,6 +294,9 @@ def build_events(run, th, districts, published=None, regions=None):
                          round(max(pts[pi]["lat"] for pi in members), 2), round(max(pts[pi]["lon"] for pi in members), 2)],
                 "rules": sorted(live, key=lambda r: (-rules[r]["level"], r)),
                 "level": max(rules[r]["level"] for r in live),
+                # which points fired each rule, so the morning email can split one very wide area into
+                # several and still know what each part reaches on its own (morning_email.split_wide)
+                "rule_points": {r: sorted(point_key(pts[pi]) for pi in m) for r, m in live.items()},
                 "districts": districts.names_for([(pts[pi]["lat"], pts[pi]["lon"]) for pi in members])[:6],
                 "regions": (sorted({regions.region_for(pts[pi]["lat"], pts[pi]["lon"]) for pi in members})
                             if regions is not None else []),
@@ -415,7 +418,9 @@ def scan(run, th, state, districts, published=None, regions=None):
     for status, ev in changes:                      # CLEARED events come from the old state
         if status == "CLEARED" and "episode_id" not in ev:
             ev["episode_id"], ev["episode_kind"], ev["episode_day"], ev["episode_days"] = "E-" + ev["id"], "one_off", 1, 1
-    new_state = {"run_date": run["run_date"], "events": sorted(keep, key=lambda e: (e["date"], e["id"]))}
+    # rule_points is for this run's email only: kept out of the saved state, which would double in size
+    new_state = {"run_date": run["run_date"],
+                 "events": [{k: v for k, v in e.items() if k != "rule_points"} for e in sorted(keep, key=lambda e: (e["date"], e["id"]))]}
     return {"changes": changes, "quiet": quiet, "events": keep, "episodes": eps}, new_state
 
 

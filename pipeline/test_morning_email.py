@@ -87,6 +87,68 @@ class MorningEmailTest(unittest.TestCase):
             lats = [p[0] for p in it["pts"]]
             self.assertLessEqual(max(lats) - min(lats), M.MAX_SPAN_DEG)
 
+    # ---- one very wide area (SWPA123, 27 Dec 2026) ----
+    FIRE = {"rules": [{"id": "fire_minor", "level": 1, "min_points": 6, "label": "Severe fire danger (FFDI 50+)"},
+                      {"id": "fire_mod", "level": 2, "min_points": 1, "label": "Extreme fire danger (FFDI 100+)"},
+                      {"id": "fire_sig", "level": 3, "min_points": 6, "label": "Widespread extreme fire danger"}]}
+
+    def wide_fire(self):
+        """An unbroken fire area from the Goldfields to western NSW, extreme only in WA but for one SA point."""
+        pts = [(-30.0 - 0.72 * j, 120.0 + 0.72 * i) for i in range(32) for j in range(4)]
+        ext = [p for p in pts if p[1] < 126] + [(-32.16, 138.0)]
+        ks = lambda ps: ["%.2f,%.2f" % p for p in ps]
+        ev = event(DATES[1], pts, ["fire_sig", "fire_mod", "fire_minor"])
+        ev["rule_points"] = {"fire_sig": ks(ext), "fire_mod": ks(ext), "fire_minor": ks(pts)}
+        return ev, pts
+
+    def test_a_very_wide_area_is_one_item_per_state(self):
+        places = M.Places(REAL_DISTRICTS)
+        ev, pts = self.wide_fire()
+        items = M.build_items([ev], self.FIRE, places)
+        by = {places.state(*it["pts"][len(it["pts"]) // 2]): it for it in items}
+        self.assertEqual(sorted(by), ["NSW", "SA", "WA"])
+        self.assertEqual(sorted(p for it in items for p in it["pts"]), sorted(pts))  # no point lost, none twice
+        # each part's own tier, not the whole's
+        self.assertEqual({k: it["level"] for k, it in by.items()}, {"WA": 3, "SA": 2, "NSW": 1})
+        run = run_with({p: [rec(fire=4, ffdi=104, ft=43, frh=8, fwk=41)] * 4 for p in pts})
+        labels = {r["id"]: r["label"] for r in self.FIRE["rules"]}
+        head, *_, notes = M.describe(by["SA"], run, places, labels)
+        self.assertNotIn("WA", head + notes)
+        self.assertIn("SA", head)
+
+    def test_a_cyclone_or_a_normal_sized_area_is_never_split(self):
+        places = M.Places(REAL_DISTRICTS)
+        ev, _ = self.wide_fire()
+        tc = dict(ev, rules=["tc_minor"], rule_points={"tc_minor": ev["points"]})
+        self.assertEqual(M.split_wide(tc, "tc", self.FIRE, places), [tc])
+        near = event(DATES[1], [(-33.0, 140.0 + 0.72 * i) for i in range(8)], ["fire_minor"])   # SA into NSW, 5 degrees
+        near["rule_points"] = {"fire_minor": near["points"]}
+        self.assertEqual(M.split_wide(near, "fire", self.FIRE, places), [near])
+
+    def test_an_area_is_named_for_its_postcodes_not_its_empty_country(self):
+        places = M.Places(REAL_DISTRICTS)
+        outback = [(-28.0 - 0.72 * j, 129.5 + 0.72 * i) for i in range(10) for j in range(4)]   # north-west SA: few postcodes
+        mid_north = [(-33.1, 138.2), (-33.8, 138.2), (-33.8, 138.9)]
+        self.assertTrue(places.area_name(outback + mid_north).startswith("the SA Mid North"))
+
+    @unittest.skipUnless(HAVE_NUMPY, "numpy, scipy and contourpy not installed")
+    def test_the_parts_of_a_wide_area_do_not_overlap(self):
+        places = M.Places(REAL_DISTRICTS)
+        ev, pts = self.wide_fire()
+        run = run_with({p: [rec(fire=4, ffdi=104)] * 4 for p in pts})
+        rings = [F.unpack_rings(M.shape_item(it, run)["outer"]) for it in M.build_items([ev], self.FIRE, places)]
+        grid = [(120 + 0.1 * i, -31.0) for i in range(230)]
+        inside = [sum(any(F._inside(q, r) for r in rs) for rs in rings) for q in grid]
+        self.assertLessEqual(sum(n > 1 for n in inside), 4)      # a smoothed corner at most
+        self.assertLessEqual(sum(n == 0 for n in inside), 4)     # and no gap between them
+
+    def test_fire_numbers_come_from_the_model_or_are_left_out(self):
+        pds = [(-33.0, 138.0 + i, 0, {"ft": 40 + i, "frh": 6 + i, "fwk": 31 + 2 * i}) for i in range(6)]
+        self.assertEqual(M.fire_numbers(pds), "At the worst time of day: 40 to 44 C, humidity 6 to 10%, winds 30 to 40 km/h.")
+        self.assertEqual(M.fire_numbers([(0, 0, 0, {"ft": 41, "frh": None, "fwk": 30})]), "")   # humidity missing: say nothing
+        self.assertEqual(M.fire_numbers([(0, 0, 0, {"ffdi": 104})]), "")                        # an older run
+        self.assertEqual(M.fire_numbers([]), "")
+
     def test_storms_and_rain_in_one_cluster_give_two_items(self):
         items = M.build_items([event(DATES[0], [(-36.4, 146.7)] * 1, ["storms_minor", "rain3_minor"])], TH)
         self.assertEqual(sorted(it["fam"] for it in items), ["rain", "storms"])

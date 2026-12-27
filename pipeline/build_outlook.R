@@ -386,6 +386,16 @@ ffdi_hour <- function(temp_c, rh, wind_kmh, soil_m){
   DF <- max(1, 10 * (1 - wetness))
   2 * exp(-0.45 + 0.987*log(DF) - 0.0345*nz(rh) + 0.0338*nz(temp_c) + 0.0234*nz(wind_kmh))
 }
+# The weather at the day's worst fire-danger hour, so an alert can say how hot, dry and windy it gets
+# (27 Dec 2026: a fire draft had only "FFDI 104" to go on, and told members "no wind speeds or
+# temperatures are specified"). The three belong to the SAME hour the day's ffdi comes from, not each
+# to its own peak. A value the model did not give stays NA: nz() would report humidity of 0%.
+fire_peak <- function(ffdi_hr, temp_c, rh, wind_kmh){
+  i <- which.max(ffdi_hr)
+  if (length(i) == 0) return(list(ft=NA, frh=NA, fwk=NA))
+  r <- function(v) if (length(v) < i || is.na(v[i])) NA else round(v[i])
+  list(ft=r(temp_c), frh=r(rh), fwk=r(wind_kmh))
+}
 fire_tier <- function(ffdi, rain_mm){
   tier <- if (ffdi >= 100) 4L else if (ffdi >= 50) 3L else if (ffdi >= 25) 2L else if (ffdi >= 12) 1L else 0L
   if (nz(rain_mm) >= 10) tier <- min(tier, 1L)
@@ -903,7 +913,10 @@ day_topN <- function(h, idxs, elev, lat, strict=FALSE, want_frames=FALSE, lead=0
   temp_hr  <- sapply(idxs, function(i) nz(h[["temperature_2m"]][i]))
   wind_hr  <- sapply(idxs, function(i) nz(h[["wind_speed_10m"]][i])) * 1.852  # kn (fetch unit) -> km/h
   soil_hr  <- sapply(idxs, function(i) nz(h[["soil_moisture_0_to_1cm"]][i]))
-  ffdi_day <- max(mapply(ffdi_hour, temp_hr, rh_hr, wind_hr, soil_hr))
+  ffdi_hr  <- mapply(ffdi_hour, temp_hr, rh_hr, wind_hr, soil_hr)
+  ffdi_day <- max(ffdi_hr)
+  raw_hr   <- function(f) sapply(idxs, function(i) { v <- h[[f]][i]; if (is.null(v)) NA else v })
+  fpk      <- fire_peak(ffdi_hr, raw_hr("temperature_2m"), raw_hr("relative_humidity_2m"), raw_hr("wind_speed_10m") * 1.852)
   # 500hPa steering flow for the viewer's faint streamline overlay (added 4 Sep 2026): the day's
   # vector-mean wind as u/v components in knots (the fetch's wind_speed_unit=kn), meteorological
   # convention -- direction is where the wind blows FROM, so u = -ws*sin(dir), v = -ws*cos(dir).
@@ -973,7 +986,7 @@ day_topN <- function(h, idxs, elev, lat, strict=FALSE, want_frames=FALSE, lead=0
     return(list(cat=rc, cape=0, shear=0, scp=0, stp=0, ship=0, cin=0, rain=round(rain_day), hatch=as.integer(rc>=3),
                 tprob=tprob_floor(thunder_prob(tprob_fallback, 0, rain_day), rc), hail=0,
                 flood=flood_cat(rain_day, rain_rate, rain_pop, lat), pop=round(rain_pop),
-                fire=fire_tier(ffdi_day, rain_day), ffdi=round(ffdi_day), wind=0L,
+                fire=fire_tier(ffdi_day, rain_day), ffdi=round(ffdi_day), ft=fpk$ft, frh=fpk$frh, fwk=fpk$fwk, wind=0L,
                 u500=u500, v500=v500, fr=fr))
   }
   sev <- sapply(rows, function(r) r$sev)
@@ -1047,7 +1060,7 @@ day_topN <- function(h, idxs, elev, lat, strict=FALSE, want_frames=FALSE, lead=0
              # drew a Small-hail zone on a day the category logic had correctly gated to 0.
              hail=hail_d,
              flood=flood_cat(rain_day, rain_rate, rain_pop, lat), pop=round(rain_pop),
-             fire=fire_tier(ffdi_day, rain_day), ffdi=round(ffdi_day),
+             fire=fire_tier(ffdi_day, rain_day), ffdi=round(ffdi_day), ft=fpk$ft, frh=fpk$frh, fwk=fpk$fwk,
              wind=wind_d,
              dcape=round(m("dcape")),   # shown nowhere yet; kept so wind tiers can be checked against their driver
              scp_lm=round(m("scp_lm"),1), stp_lm=round(m("stp_lm"),1),   # diagnostic, see day_topN rows

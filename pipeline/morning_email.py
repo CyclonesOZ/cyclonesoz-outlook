@@ -57,11 +57,20 @@ MAC_MAP_URL = "http://localhost:8419/"
 DAYS = 3
 MERGE_DEG = 1.5      # the same hazard within ~150 km, any of the 3 days, is the same item
 MAX_SPAN_DEG = 6.0   # ...unless that would make the item wider than ~600 km
+# One connected area wider or taller than this (~900 km) is really several areas. On 27 Dec 2026 a fire
+# area ran unbroken from the WA Goldfields to western NSW, 2,700 km, and went out as one draft, SWPA123:
+# "G'day Western Australia", to 148 postcodes of which 118 were in South Australia. Such an area is split
+# into its states (split_wide), one item, outline and draft each. A cyclone is one system, never split.
+SPLIT_SPAN_DEG = 9.0
+NO_SPLIT = {"tc"}
+MIN_PART = 3         # a state's part smaller than this many points joins the part beside it
 # Storm risk is never merged across days: each day's storms are their own items, and the email reads
 # day by day (Josh, 17 Dec 2026: "can we do storm risk day by day from now on?"). Rain, fire, heat and
 # the rest still merge across the 3 days.
 DAY_BY_DAY = {"storms"}
 MAX_ITEMS = 10
+PC_BOX_DEG = 0.36      # a postcode is inside an item when its centre is in a flagged model square (0.72 deg)
+MIN_NAMING_PC = 5     # postcodes inside needed before they, not the model points, name an area
 PC_RADIUS_DEG = 0.45  # postcodes "near" an item: centre within ~50 km of a firing point (proposals.py)
 TIER = {1: "Minor", 2: "Moderate", 3: "Significant", 4: "Major"}
 
@@ -173,7 +182,34 @@ class Places:
         return self.district(lat, lon)[1]
 
     def area_name(self, pts):
-        """'the Channel Country and north-east SA', 'western NSW', 'the Top End'."""
+        """'the Channel Country and north-east SA', 'western NSW', 'the Top End'.
+
+        Named for where its postcodes are, the districts with the most first. Counting model points
+        named SWPA123 "the WA interior" (nearly empty, but large) when 118 of its 148 postcodes were
+        in South Australia. Too few postcodes to go by, and the model points decide, as before."""
+        inside = [(lat, lon) for lat, lon in self.pc_area if any(
+            abs(lat - a) <= PC_BOX_DEG and abs(lon - b) <= PC_BOX_DEG for a, b in pts)]
+        if len(inside) >= MIN_NAMING_PC:
+            n = {}
+            for p in inside:
+                d = self.district(*p)
+                if d[0]:
+                    n[d] = n.get(d, 0) + 1
+            ranked = sorted(n.items(), key=lambda kv: (-kv[1], kv[0][1], kv[0][0]))
+            names, covered, share = [], 0, {}
+            for (name, st), k in ranked:
+                share[st] = share.get(st, 0) + k
+                label = AREA.get((st, name), name)
+                if label in names:
+                    covered += k
+                elif len(names) < 3 and (not names or k >= 0.15 * len(inside)):
+                    names.append(label)
+                    covered += k
+            if names and covered >= 0.5 * len(inside):
+                return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+            top = max(share, key=share.get) if share else None
+            if top:   # spread over many districts: the part of the state most of the postcodes are in
+                return self._part(top, [p for p in inside if self.district(*p)[1] == top])
         counts = {}
         for p in pts:
             d = self.district(*p)
@@ -268,6 +304,57 @@ def _same_day_rule(fam, a, b):
     return fam not in DAY_BY_DAY or a == b
 
 
+def _span(pts):
+    return max(max(q[0] for q in pts) - min(q[0] for q in pts), max(q[1] for q in pts) - min(q[1] for q in pts))
+
+
+def split_wide(ev, fam, th, places):
+    """[ev], or one event per state when ev covers a very wide area (SPLIT_SPAN_DEG).
+
+    Each part carries only the points that fire this hazard's rules, its own districts and the rules
+    it reaches by itself, so a part that is less severe than the whole is not given the whole's tier.
+    A part that is a point or two, reaches no rule alone or has no postcode near it (a draft for
+    nobody) joins the part nearest to it: no flagged point is lost."""
+    if fam in NO_SPLIT or places is None or not ev.get("rule_points") or _span([key_ll(k) for k in ev["points"]]) <= SPLIT_SPAN_DEG:
+        return [ev]
+    mine = {r: m for r, m in ev["rule_points"].items() if FAMILY.get(r.split("_")[0]) == fam}
+    keys = sorted({k for m in mine.values() for k in m})
+    need = {r["id"]: r.get("min_points", 1) for r in th["rules"]}
+    by = {}
+    for k in keys:
+        st = places.state(*key_ll(k))
+        by.setdefault("NSW" if st == "ACT" else st or "?", []).append(k)
+
+    def reached(part):
+        own = {r: [k for k in m if k in part] for r, m in mine.items()}
+        return {r: m for r, m in own.items() if len(m) >= need.get(r, 1)}
+
+    parts = sorted((set(p) for p in by.values()), key=len)
+    while len(parts) > 1:
+        small = next((p for p in parts if len(p) < MIN_PART or not reached(p) or not places.postcodes_near([key_ll(k) for k in p])), None)
+        if small is None:
+            break
+        parts.remove(small)
+        host = min(parts, key=lambda p: min(km(key_ll(a), key_ll(b)) for a in p for b in small))
+        host |= small
+        parts.sort(key=len)
+    if len(parts) < 2:
+        return [ev]
+    out = []
+    for part in parts:
+        own, n = reached(part), {}
+        for k in part:
+            d = places.district(*key_ll(k))[0]
+            if d:
+                n[d] = n.get(d, 0) + 1
+        e = dict(ev, points=sorted(part), rule_points=own, rules=[r for r in ev["rules"] if r in own],
+                 districts=sorted(n, key=lambda d: (-n[d], d))[:6], siblings=[k for k in keys if k not in part])
+        if "published_high" in ev:
+            e["published_high"] = [k for k in ev["published_high"] if k in part]
+        out.append(e)
+    return out
+
+
 def build_items(events, th, places=None):
     """Merge the scan's day 1-3 events into one item per hazard family per area (storms: per day too)."""
     levels = {r["id"]: r["level"] for r in th["rules"]}
@@ -276,8 +363,9 @@ def build_items(events, th, places=None):
         if ev["lead"] > DAYS:
             continue
         for fam in sorted({FAMILY.get(r.split("_")[0]) for r in ev["rules"]} - {None}):
-            parts.append({"fam": fam, "ev": ev, "level": family_level(ev, fam, levels),
-                          "pts": [key_ll(k) for k in ev["points"]]})
+            for e in split_wide(ev, fam, th, places):
+                parts.append({"fam": fam, "ev": e, "level": family_level(e, fam, levels),
+                              "pts": [key_ll(k) for k in e["points"]]})
     # Greedy, strongest first. A part joins a group of its family when it lies within MERGE_DEG
     # of it and the group would still fit in MAX_SPAN_DEG. Plain linkage chained the north's
     # storm clusters from the Top End to Birdsville into one "area" on 19 Nov.
@@ -312,6 +400,8 @@ def build_items(events, th, places=None):
             # heavy-rain storm tier from fine_areas.storm_rain_tiers (flash_1 / flash_2), 0 if none fired
             "flash": max((levels[r] for e in evs for r in e["rules"] if r.startswith("flash_")), default=0),
             "n_pc": places.postcodes_near(pts) if places else 0,
+            # points of the same wide area that became other items: the outlines meet, never overlap
+            "siblings": sorted({key_ll(k) for e in evs for k in e.get("siblings", ())} - set(pts)),
         })
     # Tier first (Josh's scheme), then the item that touches the most postcodes.
     items.sort(key=lambda it: (-it["level"], -it["n_pc"], ORDER.index(it["fam"]), -len(it["pts"])))
@@ -400,6 +490,21 @@ def days_words(dates):
     if len(ds) > 2 and (ds[-1] - ds[0]).days == len(ds) - 1:
         return "%s to %s" % (names[0], names[-1])
     return ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def fire_numbers(pds):
+    """"At the worst time of day: 41 to 46 C, humidity 6 to 11%, winds 30 to 45 km/h." from the model's
+    worst fire-danger hour at each flagged point (build_outlook.R fire_peak), or "" when the run does not
+    carry them. The middle 80% of points, so one odd square does not set a range. FFDI itself stays off
+    the notes: the writer copies them, and members do not know the index."""
+    out = []
+    for f, say, step in (("ft", "%s C", 1), ("frh", "humidity %s%%", 1), ("fwk", "winds %s km/h", 5)):
+        v = sorted(r[f] for _, _, _, r in pds if isinstance(r.get(f), (int, float)))
+        if len(v) < 0.8 * len(pds) or not v:
+            return ""
+        lo, hi = (int(step * round(v[int(q * (len(v) - 1))] / step)) for q in (0.1, 0.9))
+        out.append(say % (lo if lo == hi else "%d to %d" % (lo, hi)))
+    return "At the worst time of day: %s." % ", ".join(out)
 
 
 def describe(it, run, places, labels):
@@ -570,6 +675,9 @@ def describe(it, run, places, labels):
         writer = general("Bushfire")
         notes.append("Hot, dry and windy: dangerous fire weather %s over %s%s." % (
             when, area, ", worst on %s" % day_name(run["dates"][fi]) if len(it["dates"]) > 1 else ""))
+        said = fire_numbers(pds)
+        if said:
+            notes.append(said)
     elif fam == "heat":
         cond = "%s." % "; ".join(hazards)
         writer = general("Heatwave")
