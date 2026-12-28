@@ -2,8 +2,11 @@
 
 The outlook-shadow workflow rebuilds each night's outlook from our own Open-Meteo copy on the
 pipeline server and runs this to compare. It publishes nothing: it prints a report, appends it to
-the run's summary page, and exits 1 if the two disagree by more than a rounding hair, so a red run
-in the Actions tab means "look before switching".
+the run's summary page. The page says DIFFERENT when the two disagree by more than a rounding hair:
+that is what to read before switching.
+
+The run itself goes red only when they disagree badly or the copy has gaps (BAD_* below). They have
+never matched exactly, so red for any difference meant a failure email to Josh every night.
 
   python3 pipeline/shadow_compare.py outlook PROD_DIR SHADOW_DIR
       PROD_DIR and SHADOW_DIR each hold an outlook.json and frames/ (the raw run, as in
@@ -25,6 +28,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 MAX_MISSING_FRAC = 0.01   # a point or two lost to a transient fetch failure on either side is fine
 MAX_DIFF_FRAC = 0.01      # numeric fields: share of point-days allowed to differ at all
 TOL = 1e-6
+BAD_CAT_FRAC = 0.05       # risk category differs on more than this share of point-days (6 and 16 Dec did)
+BAD_DAILY = 2.0           # a daily value this far apart (deg C, cm, km/h) is a real difference ...
+BAD_DAILY_FRAC = 0.01     # ... when more than this share of point-days have it
 
 
 def report(lines, ok):
@@ -39,6 +45,10 @@ def report(lines, ok):
 
 def key(p):
     return "%.2f,%.2f" % (p["lat"], p["lon"])
+
+
+def verdict(ok, bad):
+    return "identical (within rounding)" if ok else "DIFFERENT, check before switching" + (" (badly)" if bad else "")
 
 
 def num(v):
@@ -110,8 +120,9 @@ def compare_outlook(prod_dir, shadow_dir):
               "| 3-hourly frame values that differ | %d of %d |" % (frame_diffs, frame_cells), ""]
     for k, date, ca, cb in cat_diffs[:20]:
         lines.append("- %s on %s: paid category %s, self-hosted %s" % (k, date, ca, cb))
-    lines.append("**Result: %s**" % ("identical (within rounding)" if ok else "DIFFERENT, check before switching"))
-    return report(lines, ok)
+    bad = (len(cat_diffs) / max(point_days, 1) > BAD_CAT_FRAC or (only_a + only_b) / total > MAX_MISSING_FRAC)
+    lines.append("**Result: %s**" % verdict(ok, bad))
+    return report(lines, not bad)
 
 
 def compare_hazards(prod_outlook):
@@ -128,6 +139,7 @@ def compare_hazards(prod_outlook):
     mine = extra_hazards.fetch_daily(points, self_key, host=self_host)
     names = ("max temp", "min temp", "snow", "gust")
     diffs, maxd, nulls_self, cells = [0] * 4, [0.0] * 4, 0, 0
+    far = [0] * 4
     for k, days in paid.items():
         for date, va in days.items():
             vb = mine.get(k, {}).get(date)
@@ -144,16 +156,18 @@ def compare_hazards(prod_outlook):
                     if d > TOL:
                         diffs[i] += 1
                         maxd[i] = max(maxd[i], d)
+                        far[i] += d > BAD_DAILY
                 elif va[i] != vb[i]:
                     diffs[i] += 1
     n = sum(len(v) for v in paid.values())
     ok = nulls_self == 0 and max(diffs) / max(n, 1) <= MAX_DIFF_FRAC
+    bad = nulls_self > 0 or n == 0 or max(far) / max(n, 1) > BAD_DAILY_FRAC
     lines += ["%d points x 8 days fetched from both at the same moment." % len(paid), "",
               "| Value | Point-days that differ | Largest difference |", "|---|---|---|"]
     lines += ["| %s | %d of %d | %.3g |" % (names[i], diffs[i], n, maxd[i]) for i in range(4)]
     lines += ["", "Empty values from the self-hosted copy: %d" % nulls_self, "",
-              "**Result: %s**" % ("identical (within rounding)" if ok else "DIFFERENT, check before switching")]
-    return report(lines, ok)
+              "**Result: %s**" % verdict(ok, bad)]
+    return report(lines, not bad)
 
 
 if __name__ == "__main__":
