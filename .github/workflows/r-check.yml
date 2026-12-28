@@ -1,0 +1,22 @@
+name: R check
+
+# build_outlook.R only runs in the nightly build, so a typo in it used to show up as a missing outlook.
+# This reads the file and tests the small functions; it fetches nothing, publishes nothing, has no secrets.
+on:
+  pull_request:
+    paths: ["pipeline/*.R", ".github/workflows/r-check.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          r-version: "release"
+      - run: Rscript pipeline/test_fire_peak.R

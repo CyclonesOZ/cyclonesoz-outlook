@@ -558,6 +558,12 @@ def outline(it, support, run_step):
     cv = Canvas(max(lats), min(lats), min(lons), max(lons))
     m = cv.paint(boxes, run_step) | (cv.paint(cells, res) if cells else False)
     z = cv.shape(m, **OUTER)
+    sib = cv.paint(it["siblings"], run_step) if it.get("siblings") else None
+    if sib is not None and np.any(sib):
+        # Parts of one very wide area (morning_email.split_wide) meet halfway instead of overlapping, so
+        # a postcode on the border is not drafted into two alerts because both outlines have a margin.
+        gap = lambda mask: ndimage.distance_transform_edt(~mask, sampling=(1.0, cv.kx))
+        z = np.where(gap(m) <= gap(sib), z, np.minimum(z, 0.45))
     outer = cv.rings(z)
     inner = []
     im = (cv.paint(inner_cells, res) if inner_cells else False) | (cv.paint(inner_pts, run_step) if inner_pts else False)
